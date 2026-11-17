@@ -10,6 +10,7 @@ export default function Home() {
         <div>
 
             <NavBar />
+
         
             <button onClick={() => navigate('/events')}>
                 view Events

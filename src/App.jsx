@@ -45,6 +45,11 @@ export default function App() {
               element={<EventDetails />}
           />
 
+          {/* <Route 
+            path='nav' element={<NavBar />}
+          /> */}
+
+
         </Routes>
       </BrowserRouter>
     </div>

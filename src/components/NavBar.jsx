@@ -1,20 +1,22 @@
 import React from 'react'
+import styles from './NavBar.module.css'
+import { Link } from 'react-router-dom'
 
 export default function NavBar() {
   return (
     <div>
       
-      <div className='navbar'>
+      <div className={styles.navbar}>
 
-        <div className='nav_logo'>
+        <div className={styles.nav_logo}>
             LOGO
         </div>
 
-        <Link>
+        <Link to='/home' className={styles.home}>
             Home
         </Link>
 
-        <div>
+        <div className={styles.home}>
             Explore
         </div>
 
