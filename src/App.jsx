@@ -5,7 +5,10 @@ import './App.css'
 import CoordinatorRegister from './components/coordinatorRegister'
 import Dashboard from './components/Dashboard'
 import { BrowserRouter, Route, Router, Routes } from 'react-router-dom'
-import Login from './components/login'
+import Login from './components/Login'
+import Home from './Pages/Home'
+import CoordinatorEvents from './components/CoordinatorEvents'
+import EventDetails from './components/EventDetails'
 
 export default function App() {
 
@@ -23,6 +26,23 @@ export default function App() {
 
           <Route 
             path='/login' element={<Login />}
+          />
+
+          <Route 
+            path='/home' element={<Home />}
+          />
+
+          <Route
+            path='/add' element={<EventRegister />} 
+          />
+
+          <Route 
+            path='/events' element={<CoordinatorEvents />}
+          />
+
+          <Route
+              path="/coordinator/events/:id"
+              element={<EventDetails />}
           />
 
         </Routes>

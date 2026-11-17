@@ -2,6 +2,7 @@ import React, {useState} from 'react'
 const URI = import.meta.env.URI
 
 import './Login.css'
+import { useNavigate } from 'react-router-dom';
 
 import {
   Mail,
@@ -21,6 +22,8 @@ import {
 
 export default function Login() {
 
+    const navigate = useNavigate();
+
     const  [formData , setFormData ] = useState({
         email:"",
         password:""
@@ -34,28 +37,61 @@ export default function Login() {
         })
     }
 
-    const handleSubmit = async (e) =>{
-        e.preventDefault();
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+        const response = await fetch("http://localhost:4400/login", {
+            method: "POST",
+            headers: {
+                "Content-type": "application/json",
+            },
+            body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            console.log("Login Successful");
+            console.log(data);
+
+            // Save access token
+            localStorage.setItem("accesstoken", data.accesstoken);
+
+            // Redirect to home page
+            navigate("/home");
+        } else {
+            console.log(data.message);
+            alert(data.message);
+        }
+
+    } catch (error) {
+        console.error("Error:", error.message);
+    }
+};
+
+    // const handleSubmit = async (e) =>{
+    //     e.preventDefault();
 
         
-        try{
-            const response = await fetch("http://localhost:4400/login",{
-                method:"POST",
-                headers:{
-                "Content-type": "application/json",
+    //     try{
+    //         const response = await fetch("http://localhost:4400/login",{
+    //             method:"POST",
+    //             headers:{
+    //             "Content-type": "application/json",
 
-                },
-                body:JSON.stringify(formData)
-            }
-            )
+    //             },
+    //             body:JSON.stringify(formData)
+    //         }
+    //         )
 
-            console.log(formData);
-        }
-        catch(error){
-            console.error("Error:",error.message)
-        }
+    //         console.log(formData);
+    //     }
+    //     catch(error){
+    //         console.error("Error:",error.message)
+    //     }
       
-    }
+    // }
 
   return (
     <div className='main'>
@@ -66,15 +102,37 @@ export default function Login() {
 
                 <h2 className='title'>EVENTO</h2>
 
-                <label>
+                {/* <label>
                     Email
-                    <input type="text" name='email' onChange={HandleChange}/>
-                </label>
+                    <Mail/>
+                    <input type="text" name='email' placeholder='Email' onChange={HandleChange}/>
+                </label> */}
 
-                <label>
+                <div className='login_container'>
+                    <div className='login_card'>
+                        <label>
+                            E-mail
+                        </label>
+                        <Mail/>
+                    </div>
+                    <input type="text" name='email' placeholder=' Email' onChange={HandleChange}/>
+                </div>
+
+                <div className='login_container'>
+                    <div className='login_card'>
+                        <label>
+                            Password
+                        </label>
+                        <Lock/>
+                    </div>
+                    <input type="text" name='password' placeholder=' Password' onChange={HandleChange}/>
+                </div>
+
+                {/* <label>
                     Password
-                    <input type="text" name='password' onChange={HandleChange}/>
-                </label>
+                    <Lock/>
+                    <input type="text" name='password' placeholder='Password' onChange={HandleChange}/>
+                </label> */}
 
                 <button type='submit'>LOGIN</button>
 
@@ -84,7 +142,3 @@ export default function Login() {
     </div>
   )
 }
-
-
-    
-
