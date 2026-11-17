@@ -1,3 +1,9 @@
+*{
+    padding: 0px;
+    margin: 0px;
+    font-family: serif;
+}
+
 .main{
     background: linear-gradient(to right, #9C8FE1, #AE6DDA);
 
@@ -22,7 +28,9 @@
     height: 450px;
     display: flex;
     flex-direction: column;
-    border: solid 2px rgb(0, 0, 0);
+    border: none;
+    box-shadow: 0 0 5px rgb(59, 56, 56);
+    outline: none;
     width: 500px; 
     justify-content: center;
     gap: 30px;
@@ -43,10 +51,24 @@
 input{
     border-radius: 7px;
     height: 30px;
+    border-color: #c9c4ce;
+    outline: none;
+    transition: 0.3s;
+    padding: 12px 15px;
+}
+
+input:focus{
+    border-color: #0b0c0f; 
+    box-shadow: 0 0 5px rgb(124, 106, 73, 0.5); 
+}
+
+input:focus::placeholder{
+    color: rgb(27, 27, 25);
 }
 
 .title{
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: #8a40bb;;
 }
 
 button{
@@ -54,4 +76,18 @@ button{
     height: 40px;
     background: linear-gradient(to right, #546CE6,#7E1ED2);
     color: wheat;
+    /* cursor: pointer; */
+}
+
+.forgot_password{
+    /* border: 2px solid black; */
+    display: flex;
+    justify-content: end;
+    min-width: 300px;
+    cursor: pointer;
+}
+
+.sign_up{
+    color: #8a40bb;
+    cursor: pointer;
 }

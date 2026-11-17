@@ -115,7 +115,7 @@ export default function Login() {
                         </label>
                         <Mail/>
                     </div>
-                    <input type="text" name='email' placeholder=' Email' onChange={HandleChange}/>
+                    <input type="text" name='email' placeholder='Enter your email' onChange={HandleChange}/>
                 </div>
 
                 <div className='login_container'>
@@ -125,7 +125,11 @@ export default function Login() {
                         </label>
                         <Lock/>
                     </div>
-                    <input type="text" name='password' placeholder=' Password' onChange={HandleChange}/>
+                    <input type="text" name='password' placeholder='Enter your password' onChange={HandleChange}/>
+                </div>
+
+                <div className='forgot_password'>
+                    <span>forgot password</span>
                 </div>
 
                 {/* <label>
@@ -135,6 +139,10 @@ export default function Login() {
                 </label> */}
 
                 <button type='submit'>LOGIN</button>
+
+                <div>
+                    <span>new account?</span><span className='sign_up'>sign up</span>
+                </div>
 
             </form>
         </div>
