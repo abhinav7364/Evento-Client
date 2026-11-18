@@ -57,6 +57,9 @@ export default function EventDetails() {
 
     return (
         <div>
+
+            <NavBar />
+            
             <h1>{event.title}</h1>
 
             <p>Venue: {event.venue}</p>

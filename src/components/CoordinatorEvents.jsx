@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './CoordinatorEvents.css'
+import NavBar from '../components/NavBar'
 
 export default function CoordinatorEvents() {
 
@@ -52,6 +53,9 @@ export default function CoordinatorEvents() {
 
         return (
         <div>
+
+            <NavBar />
+
             <h1>My Events</h1>
 
             {events.length === 0 ? (

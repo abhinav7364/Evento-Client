@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import NavBar from './NavBar';
 
 export default function EventRegister() {
 
@@ -66,6 +67,9 @@ export default function EventRegister() {
 
     return (
         <div>
+
+            <NavBar />
+            
             <form onSubmit={handleSubmit}>
 
                 <label>
