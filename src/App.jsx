@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 // Existing components & pages
 import Dashboard from './components/Dashboard';
@@ -96,10 +97,38 @@ export default function App() {
           <Route path='/college-admin/events' element={<CollegeEvents />} />
 
           {/* Platform Admin */}
-          <Route path='/platform-admin/dashboard' element={<PlatformAdminDashboard />} />
-          <Route path='/platform-admin/applications' element={<CollegeApplications />} />
-          <Route path='/platform-admin/applications/:id' element={<ApplicationDetails />} />
-          <Route path='/platform-admin/colleges' element={<Colleges />} />
+          <Route
+            path='/platform-admin/dashboard'
+            element={
+              <ProtectedRoute allowedRoles={['platformAdmin']}>
+                <PlatformAdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/platform-admin/applications'
+            element={
+              <ProtectedRoute allowedRoles={['platformAdmin']}>
+                <CollegeApplications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/platform-admin/applications/:id'
+            element={
+              <ProtectedRoute allowedRoles={['platformAdmin']}>
+                <ApplicationDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/platform-admin/colleges'
+            element={
+              <ProtectedRoute allowedRoles={['platformAdmin']}>
+                <Colleges />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Existing legacy routes */}
           <Route path='/dashboard' element={<Dashboard />} />
