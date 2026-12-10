@@ -1,57 +1,115 @@
-import React, { useEffect, useState } from 'react'
-import EventRegister from './components/EventRegister'
+import React from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import './App.css';
 
-import './App.css'
-import CoordinatorRegister from './components/coordinatorRegister'
-import Dashboard from './components/Dashboard'
-import { BrowserRouter, Route, Router, Routes } from 'react-router-dom'
-import Login from './Pages/Login'
-import Home from './Pages/Home'
-import CoordinatorEvents from './components/CoordinatorEvents'
-import EventDetails from './components/EventDetails'
+// Existing components & pages
+import Dashboard from './components/Dashboard';
+import CoordinatorRegister from './components/CoordinatorRegister';
+import EventRegister from './components/EventRegister';
+import CoordinatorEvents from './components/CoordinatorEvents';
+import EventDetails from './components/EventDetails';
+import Login from './Pages/Login';
+import Home from './Pages/Home';
+
+// Public pages
+import PublicHome from './Pages/public/PublicHome';
+import ExploreEvents from './Pages/public/ExploreEvents';
+import PublicEventDetails from './Pages/public/PublicEventDetails';
+import CollegeProfile from './Pages/public/CollegeProfile';
+import RegisterCollege from './Pages/public/RegisterCollege';
+
+// Auth pages
+import StudentRegistration from './Pages/auth/StudentRegistration';
+import ForgotPassword from './Pages/auth/ForgotPassword';
+import ResetPassword from './Pages/auth/ResetPassword';
+import EmailVerification from './Pages/auth/EmailVerification';
+import SetPassword from './Pages/auth/SetPassword';
+
+// Student pages
+import StudentDashboard from './Pages/student/StudentDashboard';
+import MyRegistrations from './Pages/student/MyRegistrations';
+import MyProfile from './Pages/student/MyProfile';
+import AcceptInvitation from './Pages/student/AcceptInvitation';
+
+// Coordinator pages
+import CoordinatorDashboard from './Pages/coordinator/CoordinatorDashboard';
+import MyEvents from './Pages/coordinator/MyEvents';
+import CreateEvent from './Pages/coordinator/CreateEvent';
+import EditEvent from './Pages/coordinator/EditEvent';
+import EventRegistrations from './Pages/coordinator/EventRegistrations';
+import RegistrationDetails from './Pages/coordinator/RegistrationDetails';
+
+// College Admin pages
+import CollegeAdminDashboard from './Pages/college-admin/CollegeAdminDashboard';
+import CollegeProfileManage from './Pages/college-admin/CollegeProfileManage';
+import Fests from './Pages/college-admin/Fests';
+import Coordinators from './Pages/college-admin/Coordinators';
+import CoordinatorAssignments from './Pages/college-admin/CoordinatorAssignments';
+import CollegeEvents from './Pages/college-admin/CollegeEvents';
+
+// Platform Admin pages
+import PlatformAdminDashboard from './Pages/platform-admin/PlatformAdminDashboard';
+import CollegeApplications from './Pages/platform-admin/CollegeApplications';
+import ApplicationDetails from './Pages/platform-admin/ApplicationDetails';
+import Colleges from './Pages/platform-admin/Colleges';
 
 export default function App() {
-
   return (
     <div>
-      
       <BrowserRouter>
         <Routes>
+          {/* Public */}
+          <Route path='/' element={<PublicHome />} />
+          <Route path='/explore' element={<ExploreEvents />} />
+          <Route path='/events/:id' element={<PublicEventDetails />} />
+          <Route path='/colleges/:id' element={<CollegeProfile />} />
+          <Route path='/register-college' element={<RegisterCollege />} />
 
-          <Route path='/' element={<Dashboard />} />
+          {/* Auth */}
+          <Route path='/login' element={<Login />} />
+          <Route path='/register' element={<StudentRegistration />} />
+          <Route path='/forgot-password' element={<ForgotPassword />} />
+          <Route path='/reset-password/:token' element={<ResetPassword />} />
+          <Route path='/verify-email/:token' element={<EmailVerification />} />
+          <Route path='/set-password/:token' element={<SetPassword />} />
 
-          <Route 
-            path='/coordinator/register' element={<CoordinatorRegister />}
-          />
+          {/* Student */}
+          <Route path='/student/dashboard' element={<StudentDashboard />} />
+          <Route path='/student/registrations' element={<MyRegistrations />} />
+          <Route path='/student/profile' element={<MyProfile />} />
+          <Route path='/teams/invitations/:token' element={<AcceptInvitation />} />
 
-          <Route 
-            path='/login' element={<Login />}
-          />
+          {/* Coordinator */}
+          <Route path='/coordinator/dashboard' element={<CoordinatorDashboard />} />
+          <Route path='/coordinator/events' element={<MyEvents />} />
+          <Route path='/coordinator/events/create' element={<CreateEvent />} />
+          <Route path='/coordinator/events/:id/edit' element={<EditEvent />} />
+          <Route path='/coordinator/events/:id/registrations' element={<EventRegistrations />} />
+          <Route path='/coordinator/registrations/:id' element={<RegistrationDetails />} />
 
-          <Route 
-            path='/home' element={<Home />}
-          />
+          {/* College Admin */}
+          <Route path='/college-admin/dashboard' element={<CollegeAdminDashboard />} />
+          <Route path='/college-admin/profile' element={<CollegeProfileManage />} />
+          <Route path='/college-admin/fests' element={<Fests />} />
+          <Route path='/college-admin/coordinators' element={<Coordinators />} />
+          <Route path='/college-admin/assignments' element={<CoordinatorAssignments />} />
+          <Route path='/college-admin/events' element={<CollegeEvents />} />
 
-          <Route
-            path='/add' element={<EventRegister />} 
-          />
+          {/* Platform Admin */}
+          <Route path='/platform-admin/dashboard' element={<PlatformAdminDashboard />} />
+          <Route path='/platform-admin/applications' element={<CollegeApplications />} />
+          <Route path='/platform-admin/applications/:id' element={<ApplicationDetails />} />
+          <Route path='/platform-admin/colleges' element={<Colleges />} />
 
-          <Route 
-            path='/events' element={<CoordinatorEvents />}
-          />
-
-          <Route
-              path="/coordinator/events/:id"
-              element={<EventDetails />}
-          />
-
-          {/* <Route 
-            path='nav' element={<NavBar />}
-          /> */}
-
-
+          {/* Existing legacy routes */}
+          <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/coordinator/register' element={<CoordinatorRegister />} />
+          <Route path='/home' element={<Home />} />
+          <Route path='/add' element={<EventRegister />} />
+          <Route path='/events' element={<CoordinatorEvents />} />
+          <Route path='/coordinator/events/:id' element={<EventDetails />} />
         </Routes>
       </BrowserRouter>
     </div>
-  )
+  );
 }
