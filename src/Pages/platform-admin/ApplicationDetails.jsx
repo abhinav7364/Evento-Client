@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import NavBar from '../../components/NavBar';
 import { apiRequest } from '../../services/api';
+import './AdminPages.css';
 
 export default function ApplicationDetails() {
   const { id } = useParams();
@@ -46,34 +47,53 @@ export default function ApplicationDetails() {
   };
 
   return (
-    <div>
+    <div className='admin-page'>
       <NavBar />
-      <h1>Application Details</h1>
-      <p>
-        <Link to='/platform-admin/applications'>Back to Applications</Link>
-      </p>
-
-      {loading && <p>Loading application...</p>}
-      {error && <p>{error}</p>}
-      {message && <p>{message}</p>}
-
-      {application && (
-        <div>
-          <h2>{application.collegeName}</h2>
-          <p>Official Email: {application.officialEmail}</p>
-          <p>Contact Person: {application.contactPerson}</p>
-          <p>Address: {application.address}</p>
-          <p>Status: {application.status}</p>
+      <main className='admin-container'>
+        <div className='admin-header'>
           <div>
-            <button type='button' onClick={() => handleReview('approve')}>
-              Approve Application
-            </button>{' '}
-            <button type='button' onClick={() => handleReview('reject')}>
-              Reject Application
-            </button>
+            <h1>Application Details</h1>
+            <p>Review full college onboarding details before approving.</p>
           </div>
+          <Link to='/platform-admin/applications' className='admin-link-btn'>
+            Back to Applications
+          </Link>
         </div>
-      )}
+
+        {loading && <p className='admin-alert'>Loading application...</p>}
+        {error && <p className='admin-alert error'>{error}</p>}
+        {message && <p className='admin-alert success'>{message}</p>}
+
+        {application && (
+          <div className='admin-card'>
+            <div>
+              <span className='admin-badge'>{application.status}</span>
+              <h3>{application.collegeName}</h3>
+              <div className='admin-meta'>
+                <span>Official Email: {application.officialEmail}</span>
+                <span>Contact Person: {application.contactPerson}</span>
+                <span>Address: {application.address}</span>
+              </div>
+            </div>
+            <div className='admin-actions'>
+              <button
+                type='button'
+                className='btn-approve'
+                onClick={() => handleReview('approve')}
+              >
+                Approve Application
+              </button>
+              <button
+                type='button'
+                className='btn-reject'
+                onClick={() => handleReview('reject')}
+              >
+                Reject Application
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
