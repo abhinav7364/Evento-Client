@@ -8,18 +8,29 @@ export default function NavBar() {
       
       <div className={styles.navbar}>
 
-        <div className={styles.nav_logo}>
+        <Link to='/' className={styles.nav_logo}>
             LOGO
-        </div>
+        </Link>
 
-        <Link to='/home' className={styles.home}>
+        <Link to='/' className={styles.home}>
             Home
         </Link>
 
-        <div className={styles.home}>
+        <Link to='/explore' className={styles.home}>
             Explore
-        </div>
+        </Link>
 
+        <Link to='/register-college' className={styles.home}>
+            Register College
+        </Link>
+
+        <Link to='/register' className={styles.home}>
+            Register
+        </Link>
+
+        <Link to='/login' className={styles.home}>
+            Login
+        </Link>
 
       </div>
 
