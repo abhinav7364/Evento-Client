@@ -75,26 +75,138 @@ export default function App() {
           <Route path='/set-password/:token' element={<SetPassword />} />
 
           {/* Student */}
-          <Route path='/student/dashboard' element={<StudentDashboard />} />
-          <Route path='/student/registrations' element={<MyRegistrations />} />
-          <Route path='/student/profile' element={<MyProfile />} />
-          <Route path='/teams/invitations/:token' element={<AcceptInvitation />} />
+          <Route
+            path='/student/dashboard'
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/student/registrations'
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <MyRegistrations />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/student/profile'
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <MyProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/teams/invitations/:token'
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <AcceptInvitation />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Coordinator */}
-          <Route path='/coordinator/dashboard' element={<CoordinatorDashboard />} />
-          <Route path='/coordinator/events' element={<MyEvents />} />
-          <Route path='/coordinator/events/create' element={<CreateEvent />} />
-          <Route path='/coordinator/events/:id/edit' element={<EditEvent />} />
-          <Route path='/coordinator/events/:id/registrations' element={<EventRegistrations />} />
-          <Route path='/coordinator/registrations/:id' element={<RegistrationDetails />} />
+          <Route
+            path='/coordinator/dashboard'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator']}>
+                <CoordinatorDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/coordinator/events'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator']}>
+                <MyEvents />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/coordinator/events/create'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator']}>
+                <CreateEvent />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/coordinator/events/:id/edit'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator']}>
+                <EditEvent />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/coordinator/events/:id/registrations'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator', 'collegeAdmin']}>
+                <EventRegistrations />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/coordinator/registrations/:id'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator', 'collegeAdmin']}>
+                <RegistrationDetails />
+              </ProtectedRoute>
+            }
+          />
 
           {/* College Admin */}
-          <Route path='/college-admin/dashboard' element={<CollegeAdminDashboard />} />
-          <Route path='/college-admin/profile' element={<CollegeProfileManage />} />
-          <Route path='/college-admin/fests' element={<Fests />} />
-          <Route path='/college-admin/coordinators' element={<Coordinators />} />
-          <Route path='/college-admin/assignments' element={<CoordinatorAssignments />} />
-          <Route path='/college-admin/events' element={<CollegeEvents />} />
+          <Route
+            path='/college-admin/dashboard'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <CollegeAdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/college-admin/profile'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <CollegeProfileManage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/college-admin/fests'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <Fests />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/college-admin/coordinators'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <Coordinators />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/college-admin/assignments'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <CoordinatorAssignments />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/college-admin/events'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <CollegeEvents />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Platform Admin */}
           <Route
