@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import './CoordinatorEvents.css'
 import NavBar from '../components/NavBar'
 
+import { apiRequest } from '../services/api'
+
 export default function CoordinatorEvents() {
 
     const navigate = useNavigate()
@@ -16,28 +18,11 @@ export default function CoordinatorEvents() {
         const fetchEvents = async () => {
 
             try {
-                const token = localStorage.getItem("accesstoken")
-
-                const response = await fetch(
-                    "http://localhost:4400/home/api/coordinator/events",
-                    {
-                        method: "GET",
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                )
-
-                const data = await response.json()
-
-                if (response.ok) {
-                    setEvents(data.events)
-                } else {
-                    alert(data.message)
-                }
-
+                const data = await apiRequest('/events/coordinator/events')
+                setEvents(data.events || [])
             } catch (error) {
                 console.log("Error fetching events:", error)
+                alert(error.message)
             } finally {
                 setLoading(false)
             }

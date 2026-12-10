@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import NavBar from './NavBar'
+import { apiRequest } from '../services/api'
 
 export default function EventDetails() {
 
@@ -15,29 +17,11 @@ export default function EventDetails() {
         const fetchEvent = async () => {
 
             try {
-
-                const token = localStorage.getItem("accesstoken")
-
-                const response = await fetch(
-                    `http://localhost:4400/home/api/coordinator/events/${id}`,
-                    {
-                        method: "GET",
-                        headers: {
-                            "Authorization": `Bearer ${token}`
-                        }
-                    }
-                )
-
-                const data = await response.json()
-
-                if (response.ok) {
-                    setEvent(data.event)
-                } else {
-                    alert(data.message)
-                }
-
+                const data = await apiRequest(`/events/coordinator/events/${id}`)
+                setEvent(data.event)
             } catch (error) {
                 console.log("Error fetching event:", error)
+                alert(error.message)
             } finally {
                 setLoading(false)
             }

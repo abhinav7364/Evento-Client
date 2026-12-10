@@ -1,152 +1,117 @@
-import React, {useState} from 'react'
-const URI = import.meta.env.URI
+import React, { useState } from 'react';
+import './Login.css';
+import { Link, useNavigate } from 'react-router-dom';
+import { Mail, Lock } from 'lucide-react';
+import { apiRequest } from '../services/api';
 
-import './Login.css'
-import { useNavigate } from 'react-router-dom';
-
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  Check,
-  User,
-  Sparkles,
-  Calendar,
-  Ticket,
-  ArrowRight,
-  Loader2,
-  CheckCircle2,
-  AlertCircle
-} from 'lucide-react';
-
-export default function Login() {
-
-    const navigate = useNavigate();
-
-    const  [formData , setFormData ] = useState({
-        email:"",
-        password:""
-    });
-
-
-    const HandleChange = (e) =>{
-        setFormData({
-            ...formData,
-            [e.target.name]:e.target.value
-        })
-    }
-
-    const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    try {
-        const response = await fetch("http://localhost:4400/login", {
-            method: "POST",
-            headers: {
-                "Content-type": "application/json",
-            },
-            body: JSON.stringify(formData)
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-            console.log("Login Successful");
-            console.log(data);
-
-            // Save access token
-            localStorage.setItem("accesstoken", data.accesstoken);
-
-            // Redirect to home page
-            navigate("/home");
-        } else {
-            console.log(data.message);
-            alert(data.message);
-        }
-
-    } catch (error) {
-        console.error("Error:", error.message);
-    }
+const ROLE_HOME_ROUTES = {
+  student: '/student/dashboard',
+  coordinator: '/coordinator/dashboard',
+  collegeAdmin: '/college-admin/dashboard',
+  platformAdmin: '/platform-admin/dashboard',
 };
 
-    // const handleSubmit = async (e) =>{
-    //     e.preventDefault();
+export default function Login() {
+  const navigate = useNavigate();
 
-        
-    //     try{
-    //         const response = await fetch("http://localhost:4400/login",{
-    //             method:"POST",
-    //             headers:{
-    //             "Content-type": "application/json",
+  const [formData, setFormData] = useState({
+    identifier: '',
+    password: '',
+  });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    //             },
-    //             body:JSON.stringify(formData)
-    //         }
-    //         )
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
 
-    //         console.log(formData);
-    //     }
-    //     catch(error){
-    //         console.error("Error:",error.message)
-    //     }
-      
-    // }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          identifier: formData.identifier,
+          password: formData.password,
+        }),
+      });
+
+      localStorage.setItem('accesstoken', data.accesstoken);
+      if (data.refreshtoken) {
+        localStorage.setItem('refreshtoken', data.refreshtoken);
+      }
+      if (data.role) {
+        localStorage.setItem('role', data.role);
+      }
+
+      navigate(ROLE_HOME_ROUTES[data.role] || '/home');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className='main'>
+      <div className='box'>
+        <form onSubmit={handleSubmit} className='login_form'>
+          <h2 className='title'>EVENTO</h2>
 
-        <div className='box'>
-            {/* <img src="src/assets/poster-de-evento-1-3660338596.png" alt="EVENTO IMAGE" /> */}
-            <form onSubmit={handleSubmit} className='login_form'>
+          {error && <p>{error}</p>}
 
-                <h2 className='title'>EVENTO</h2>
+          <div className='login_container'>
+            <div className='login_card'>
+              <label>Email or Username</label>
+              <Mail />
+            </div>
+            <input
+              type='text'
+              name='identifier'
+              value={formData.identifier}
+              placeholder='Enter your email or username'
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-                {/* <label>
-                    Email
-                    <Mail/>
-                    <input type="text" name='email' placeholder='Email' onChange={HandleChange}/>
-                </label> */}
+          <div className='login_container'>
+            <div className='login_card'>
+              <label>Password</label>
+              <Lock />
+            </div>
+            <input
+              type='password'
+              name='password'
+              value={formData.password}
+              placeholder='Enter your password'
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-                <div className='login_container'>
-                    <div className='login_card'>
-                        <label>
-                            E-mail
-                        </label>
-                        <Mail/>
-                    </div>
-                    <input type="text" name='email' placeholder='Enter your email' onChange={HandleChange}/>
-                </div>
+          <div className='forgot_password'>
+            <Link to='/forgot-password'>forgot password</Link>
+          </div>
 
-                <div className='login_container'>
-                    <div className='login_card'>
-                        <label>
-                            Password
-                        </label>
-                        <Lock/>
-                    </div>
-                    <input type="text" name='password' placeholder='Enter your password' onChange={HandleChange}/>
-                </div>
+          <button type='submit' disabled={loading}>
+            {loading ? 'LOGGING IN...' : 'LOGIN'}
+          </button>
 
-                <div className='forgot_password'>
-                    <span>forgot password</span>
-                </div>
-
-                {/* <label>
-                    Password
-                    <Lock/>
-                    <input type="text" name='password' placeholder='Password' onChange={HandleChange}/>
-                </label> */}
-
-                <button type='submit'>LOGIN</button>
-
-                <div>
-                    <span>new account?</span><span className='sign_up'>sign up</span>
-                </div>
-
-            </form>
-        </div>
-      
+          <div>
+            <span>new account? </span>
+            <Link to='/register' className='sign_up'>
+              sign up
+            </Link>
+          </div>
+        </form>
+      </div>
     </div>
-  )
+  );
 }

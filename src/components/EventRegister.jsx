@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import NavBar from './NavBar';
+import { apiRequest } from '../services/api';
 
 export default function EventRegister() {
 
@@ -29,39 +30,27 @@ export default function EventRegister() {
         }
 
         try {
-            const response = await fetch(
-                "http://localhost:4400/home/api/coordinator/events/add",
+            const data = await apiRequest(
+                "/events/coordinator/events/add",
                 {
                     method: "POST",
-                    headers: {
-                        "Content-type": "application/json",
-                        "Authorization": `Bearer ${token}`
-                    },
                     body: JSON.stringify(formData)
                 }
             );
 
-            const data = await response.json();
+            alert("Event created successfully!");
+            console.log("Created Event:", data.Event);
 
-            if (response.ok) {
-                alert("Event created successfully!");
-
-                console.log("Created Event:", data.Event);
-
-                // Clear form after successful submission
-                setFormData({
-                    title: "",
-                    venue: "",
-                    date: ""
-                });
-
-            } else {
-                alert(data.message);
-            }
+            // Clear form after successful submission
+            setFormData({
+                title: "",
+                venue: "",
+                date: ""
+            });
 
         } catch (error) {
             console.error("Error:", error);
-            alert("Something went wrong");
+            alert(error.message || "Something went wrong");
         }
     };
 
