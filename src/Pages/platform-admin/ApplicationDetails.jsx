@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import NavBar from '../../components/NavBar';
+import DashboardLayout from '../../layouts/DashboardLayout';
+import { PLATFORM_ADMIN_NAV_ITEMS } from './platformAdminNav';
 import { apiRequest } from '../../services/api';
 import './AdminPages.css';
 
@@ -47,9 +48,7 @@ export default function ApplicationDetails() {
   };
 
   return (
-    <div className='admin-page'>
-      <NavBar />
-      <main className='admin-container'>
+    <DashboardLayout title='Platform Admin' roleLabel='Platform Admin' navItems={PLATFORM_ADMIN_NAV_ITEMS}>
         <div className='admin-header'>
           <div>
             <h1>Application Details</h1>
@@ -93,7 +92,6 @@ export default function ApplicationDetails() {
             </div>
           </div>
         )}
-      </main>
-    </div>
+    </DashboardLayout>
   );
 }

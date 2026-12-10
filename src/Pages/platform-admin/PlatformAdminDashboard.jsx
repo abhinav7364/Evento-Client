@@ -1,16 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Calendar, ClipboardList, Home, LayoutDashboard, Sparkles } from 'lucide-react';
+import { Building2, Calendar, ClipboardList, Sparkles } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
+import { PLATFORM_ADMIN_NAV_ITEMS } from './platformAdminNav';
 import { apiRequest } from '../../services/api';
 import './AdminPages.css';
-
-const NAV_ITEMS = [
-  { to: '/platform-admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
-  { to: '/platform-admin/applications', label: 'Applications', icon: <ClipboardList size={17} /> },
-  { to: '/platform-admin/colleges', label: 'Verified Colleges', icon: <Building2 size={17} /> },
-  { to: '/', label: 'Public Site', icon: <Home size={17} /> },
-];
 
 export default function PlatformAdminDashboard() {
   const [applications, setApplications] = useState([]);
@@ -45,7 +39,7 @@ export default function PlatformAdminDashboard() {
   }, []);
 
   return (
-    <DashboardLayout title='Platform Admin' roleLabel='Platform Admin' navItems={NAV_ITEMS}>
+    <DashboardLayout title='Platform Admin' roleLabel='Platform Admin' navItems={PLATFORM_ADMIN_NAV_ITEMS}>
       <div className='admin-header'>
         <div>
           <h1>Platform Admin Dashboard</h1>

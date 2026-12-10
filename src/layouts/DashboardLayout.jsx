@@ -21,6 +21,11 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
     }
   };
 
+  const isNavItemActive = (to) => {
+    if (to === '/') return location.pathname === '/';
+    return location.pathname === to || location.pathname.startsWith(`${to}/`);
+  };
+
   return (
     <div className='dash-shell'>
       <aside className='dash-sidebar'>
@@ -33,7 +38,7 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
               <Link
                 key={item.to}
                 to={item.to}
-                className={`dash-nav-link ${location.pathname === item.to ? 'active' : ''}`}
+                className={`dash-nav-link ${isNavItemActive(item.to) ? 'active' : ''}`}
               >
                 {item.icon}
                 <span>{item.label}</span>
