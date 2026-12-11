@@ -4,11 +4,16 @@ import {
   ArrowRight,
   Building2,
   Calendar,
+  ChevronDown,
+  ChevronUp,
+  LayoutGrid,
+  List,
   MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
   Users,
+  X,
 } from 'lucide-react';
 import NavBar from '../../components/NavBar';
 import { apiRequest } from '../../services/api';
@@ -24,15 +29,21 @@ const INITIAL_FILTERS = {
   isPaid: '',
 };
 
+const ITEMS_PER_PAGE = 9;
+
 export default function ExploreEvents() {
   const [events, setEvents] = useState([]);
   const [colleges, setColleges] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [sortBy, setSortBy] = useState('dateAsc');
+  const [viewMode, setViewMode] = useState('grid');
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchEvents = async (activeFilters = filters) => {
+  const fetchEvents = async (activeFilters = INITIAL_FILTERS) => {
     setLoading(true);
     setError('');
     try {
@@ -50,6 +61,8 @@ export default function ExploreEvents() {
       const qs = params.toString();
       const data = await apiRequest(`/events${qs ? `?${qs}` : ''}`);
       setEvents(data.events || []);
+      setAppliedFilters(activeFilters);
+      setPage(1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -64,8 +77,14 @@ export default function ExploreEvents() {
       .catch(() => {});
   }, []);
 
-  const handleChange = (e) => {
+  const handleTextChange = (e) => {
     setFilters((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleInstantFilter = (name, value) => {
+    const next = { ...filters, [name]: value };
+    setFilters(next);
+    fetchEvents(next);
   };
 
   const handleSearch = (e) => {
@@ -77,6 +96,12 @@ export default function ExploreEvents() {
     setFilters(INITIAL_FILTERS);
     setSortBy('dateAsc');
     fetchEvents(INITIAL_FILTERS);
+  };
+
+  const removeSingleFilter = (key) => {
+    const next = { ...appliedFilters, [key]: '' };
+    setFilters(next);
+    fetchEvents(next);
   };
 
   const sortedEvents = useMemo(() => {
@@ -96,143 +121,209 @@ export default function ExploreEvents() {
     return list;
   }, [events, sortBy]);
 
+  const totalPages = Math.max(1, Math.ceil(sortedEvents.length / ITEMS_PER_PAGE));
+  const paginatedEvents = sortedEvents.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+
+  const activeChipList = useMemo(() => {
+    const chips = [];
+    if (appliedFilters.search) chips.push({ key: 'search', label: `Search: ${appliedFilters.search}` });
+    if (appliedFilters.college) {
+      const col = colleges.find((c) => c._id === appliedFilters.college);
+      chips.push({ key: 'college', label: `College: ${col?.name || 'Selected'}` });
+    }
+    if (appliedFilters.category) chips.push({ key: 'category', label: `Category: ${appliedFilters.category}` });
+    if (appliedFilters.location) chips.push({ key: 'location', label: `Venue: ${appliedFilters.location}` });
+    if (appliedFilters.date) chips.push({ key: 'date', label: `Date: ${appliedFilters.date}` });
+    if (appliedFilters.participationType) {
+      chips.push({ key: 'participationType', label: `Type: ${appliedFilters.participationType}` });
+    }
+    if (appliedFilters.isPaid !== '') {
+      chips.push({ key: 'isPaid', label: appliedFilters.isPaid === 'true' ? 'Paid' : 'Free' });
+    }
+    return chips;
+  }, [appliedFilters, colleges]);
+
   return (
     <div className='explore-page'>
       <NavBar />
 
-      <header className='explore-header'>
-        <div className='explore-header-inner'>
-          <div>
-            <h1>Explore Events</h1>
-            <p>Discover upcoming fests, competitions, hackathons, and workshops across colleges.</p>
-          </div>
-          <div className='explore-count-pill'>
-            {loading ? 'Loading...' : `${sortedEvents.length} Events`}
-          </div>
-        </div>
-      </header>
-
-      <main className='explore-container'>
-        <form className='explore-filter-card' onSubmit={handleSearch}>
-          <div className='explore-search-row'>
+      {/* Straight Filter Bar Directly Under NavBar */}
+      <section className='explore-bar-wrapper' aria-label='Event filters'>
+        <form className='explore-bar-inner' onSubmit={handleSearch}>
+          <div className='explore-straight-bar'>
             <div className='explore-search-input-wrap'>
-              <Search size={17} className='explore-search-icon' />
+              <Search size={16} className='explore-search-icon' />
               <input
                 type='text'
                 name='search'
                 value={filters.search}
-                placeholder='Search events by title...'
-                onChange={handleChange}
+                placeholder='Search events...'
+                onChange={handleTextChange}
               />
             </div>
+
+            <select
+              aria-label='College'
+              className='explore-bar-control explore-bar-select'
+              name='college'
+              value={filters.college}
+              onChange={(e) => handleInstantFilter('college', e.target.value)}
+            >
+              <option value=''>All Colleges</option>
+              {colleges.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label='Participation Type'
+              className='explore-bar-control explore-bar-select'
+              name='participationType'
+              value={filters.participationType}
+              onChange={(e) => handleInstantFilter('participationType', e.target.value)}
+            >
+              <option value=''>All Types</option>
+              <option value='individual'>Individual</option>
+              <option value='team'>Team</option>
+              <option value='both'>Both</option>
+            </select>
+
+            <select
+              aria-label='Pricing'
+              className='explore-bar-control explore-bar-select'
+              name='isPaid'
+              value={filters.isPaid}
+              onChange={(e) => handleInstantFilter('isPaid', e.target.value)}
+            >
+              <option value=''>All Pricing</option>
+              <option value='false'>Free</option>
+              <option value='true'>Paid</option>
+            </select>
+
+            <input
+              aria-label='Date'
+              type='date'
+              className='explore-bar-control'
+              name='date'
+              value={filters.date}
+              onChange={(e) => handleInstantFilter('date', e.target.value)}
+            />
+
+            <button
+              type='button'
+              className='explore-btn-secondary'
+              onClick={() => setShowMoreFilters((prev) => !prev)}
+            >
+              <SlidersHorizontal size={15} />
+              More
+              {activeChipList.length > 0 && (
+                <span className='explore-filter-badge'>{activeChipList.length}</span>
+              )}
+              {showMoreFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
 
             <button type='submit' className='explore-btn-primary'>
-              <SlidersHorizontal size={16} />
-              Apply Filters
+              Search
             </button>
-            <button type='button' className='explore-btn-secondary' onClick={handleReset}>
-              <RotateCcw size={15} />
-              Reset
-            </button>
+
+            {activeChipList.length > 0 && (
+              <button type='button' className='explore-btn-secondary' onClick={handleReset}>
+                <RotateCcw size={15} />
+                Reset
+              </button>
+            )}
           </div>
 
-          <div className='explore-filter-grid'>
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-college'>College</label>
-              <select
-                id='filter-college'
-                name='college'
-                value={filters.college}
-                onChange={handleChange}
-              >
-                <option value=''>All Colleges</option>
-                {colleges.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-category'>Category</label>
+          {showMoreFilters && (
+            <div className='explore-more-row'>
               <input
-                id='filter-category'
                 type='text'
                 name='category'
+                className='explore-bar-control'
                 value={filters.category}
-                placeholder='e.g. Tech, Cultural'
-                onChange={handleChange}
+                placeholder='Category (e.g. Tech, Cultural)'
+                onChange={handleTextChange}
               />
-            </div>
-
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-location'>Location / Venue</label>
               <input
-                id='filter-location'
                 type='text'
                 name='location'
+                className='explore-bar-control'
                 value={filters.location}
-                placeholder='e.g. Main Hall'
-                onChange={handleChange}
+                placeholder='Location / Venue (e.g. Main Hall)'
+                onChange={handleTextChange}
               />
+              <button type='submit' className='explore-btn-primary'>
+                Apply
+              </button>
             </div>
+          )}
+        </form>
+      </section>
 
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-date'>Date</label>
-              <input
-                id='filter-date'
-                type='date'
-                name='date'
-                value={filters.date}
-                onChange={handleChange}
-              />
-            </div>
+      {/* Events List Beneath Filter Bar */}
+      <main className='explore-main'>
+        <div className='explore-toolbar'>
+          <div className='explore-title-group'>
+            <h1>Explore Events</h1>
+            <p>
+              {loading
+                ? 'Loading published events...'
+                : `Showing ${paginatedEvents.length} of ${sortedEvents.length} events`}
+            </p>
+          </div>
 
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-participation'>Participation</label>
-              <select
-                id='filter-participation'
-                name='participationType'
-                value={filters.participationType}
-                onChange={handleChange}
+          <div className='explore-toolbar-controls'>
+            <select
+              aria-label='Sort events'
+              className='explore-sort-select'
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value='dateAsc'>Date: Soonest</option>
+              <option value='dateDesc'>Date: Latest</option>
+              <option value='feeAsc'>Fee: Low to High</option>
+              <option value='feeDesc'>Fee: High to Low</option>
+            </select>
+
+            <div className='explore-view-toggle' role='group' aria-label='View layout'>
+              <button
+                type='button'
+                className={`explore-view-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                onClick={() => setViewMode('grid')}
+                title='Grid view'
               >
-                <option value=''>All Types</option>
-                <option value='individual'>Individual</option>
-                <option value='team'>Team</option>
-                <option value='both'>Both</option>
-              </select>
-            </div>
-
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-pricing'>Pricing</label>
-              <select
-                id='filter-pricing'
-                name='isPaid'
-                value={filters.isPaid}
-                onChange={handleChange}
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type='button'
+                className={`explore-view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                onClick={() => setViewMode('list')}
+                title='List view'
               >
-                <option value=''>All</option>
-                <option value='false'>Free</option>
-                <option value='true'>Paid</option>
-              </select>
-            </div>
-
-            <div className='explore-filter-field'>
-              <label htmlFor='filter-sort'>Sort By</label>
-              <select
-                id='filter-sort'
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              >
-                <option value='dateAsc'>Date: Soonest</option>
-                <option value='dateDesc'>Date: Latest</option>
-                <option value='feeAsc'>Fee: Low to High</option>
-                <option value='feeDesc'>Fee: High to Low</option>
-              </select>
+                <List size={16} />
+              </button>
             </div>
           </div>
-        </form>
+        </div>
+
+        {activeChipList.length > 0 && (
+          <div className='explore-active-chips'>
+            {activeChipList.map((chip) => (
+              <span key={chip.key} className='explore-chip'>
+                {chip.label}
+                <button
+                  type='button'
+                  onClick={() => removeSingleFilter(chip.key)}
+                  aria-label={`Remove ${chip.label}`}
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
 
         {loading && <div className='explore-status'>Loading published events...</div>}
         {error && <div className='explore-status error'>{error}</div>}
@@ -246,67 +337,107 @@ export default function ExploreEvents() {
           </div>
         )}
 
-        {!loading && sortedEvents.length > 0 && (
-          <div className='explore-grid'>
-            {sortedEvents.map((ev) => (
-              <article key={ev._id} className='explore-card'>
-                <div>
-                  <div className='explore-badges'>
-                    <span className='explore-badge'>{ev.category || 'General'}</span>
-                    <span className={`explore-badge ${ev.isPaid ? 'paid' : 'free'}`}>
-                      {ev.isPaid ? `₹${ev.fee}` : 'Free'}
-                    </span>
-                    <span className='explore-badge neutral'>{ev.participationType || 'individual'}</span>
-                  </div>
-
-                  <h3>
-                    <Link to={`/events/${ev._id}`}>{ev.title}</Link>
-                  </h3>
-
-                  {ev.description && <p className='explore-desc'>{ev.description}</p>}
-
-                  <div className='explore-meta'>
-                    <div className='explore-meta-item'>
-                      <Calendar size={15} />
-                      <span>
-                        {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
-                        {ev.time ? ` • ${ev.time}` : ''}
+        {!loading && paginatedEvents.length > 0 && (
+          <>
+            <div className={viewMode === 'grid' ? 'explore-grid' : 'explore-list'}>
+              {paginatedEvents.map((ev) => (
+                <article key={ev._id} className='explore-card'>
+                  <div>
+                    <div className='explore-badges'>
+                      <span className='explore-badge'>{ev.category || 'General'}</span>
+                      <span className={`explore-badge ${ev.isPaid ? 'paid' : 'free'}`}>
+                        {ev.isPaid ? `₹${ev.fee}` : 'Free'}
+                      </span>
+                      <span className='explore-badge neutral'>
+                        {ev.participationType || 'individual'}
                       </span>
                     </div>
 
-                    <div className='explore-meta-item'>
-                      <MapPin size={15} />
-                      <span>{ev.venue}</span>
-                    </div>
+                    <h3>
+                      <Link to={`/events/${ev._id}`}>{ev.title}</Link>
+                    </h3>
 
-                    {ev.college && (
-                      <div className='explore-meta-item'>
-                        <Building2 size={15} />
-                        <Link to={`/colleges/${ev.college._id}`}>{ev.college.name}</Link>
-                      </div>
-                    )}
+                    {ev.description && <p className='explore-desc'>{ev.description}</p>}
 
-                    {ev.maxParticipants && (
+                    <div className='explore-meta'>
                       <div className='explore-meta-item'>
-                        <Users size={15} />
+                        <Calendar size={15} />
                         <span>
-                          {ev.reservedParticipants || 0} / {ev.maxParticipants} seats filled
+                          {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
+                          {ev.time ? ` • ${ev.time}` : ''}
                         </span>
                       </div>
-                    )}
-                  </div>
-                </div>
 
-                <div className='explore-card-footer'>
-                  <Link to={`/events/${ev._id}`} className='explore-details-link'>
-                    View Details <ArrowRight size={15} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+                      <div className='explore-meta-item'>
+                        <MapPin size={15} />
+                        <span>{ev.venue}</span>
+                      </div>
+
+                      {ev.college && (
+                        <div className='explore-meta-item'>
+                          <Building2 size={15} />
+                          <Link to={`/colleges/${ev.college._id}`}>{ev.college.name}</Link>
+                        </div>
+                      )}
+
+                      {ev.maxParticipants && (
+                        <div className='explore-meta-item'>
+                          <Users size={15} />
+                          <span>
+                            {ev.reservedParticipants || 0} / {ev.maxParticipants} seats filled
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className='explore-card-footer'>
+                    <Link to={`/events/${ev._id}`} className='explore-details-link'>
+                      View Details <ArrowRight size={15} />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className='explore-pagination'>
+                <button
+                  type='button'
+                  className='explore-btn-secondary'
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type='button'
+                  className='explore-btn-secondary'
+                  disabled={page === totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
+
+      <footer className='explore-footer'>
+        <div className='explore-footer-inner'>
+          <span>EVENTO — College Event Discovery &amp; Management</span>
+          <div className='explore-footer-links'>
+            <Link to='/'>Home</Link>
+            <Link to='/explore'>Explore</Link>
+            <Link to='/register-college'>Register College</Link>
+            <Link to='/login'>Login</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
