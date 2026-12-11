@@ -31,6 +31,7 @@ import StudentDashboard from './Pages/student/StudentDashboard';
 import MyRegistrations from './Pages/student/MyRegistrations';
 import MyProfile from './Pages/student/MyProfile';
 import AcceptInvitation from './Pages/student/AcceptInvitation';
+import TeamManage from './Pages/student/TeamManage';
 
 // Coordinator pages
 import CoordinatorDashboard from './Pages/coordinator/CoordinatorDashboard';
@@ -105,6 +106,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['student']}>
                 <AcceptInvitation />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/student/teams/:id'
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <TeamManage />
               </ProtectedRoute>
             }
           />

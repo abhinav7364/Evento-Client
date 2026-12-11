@@ -96,6 +96,11 @@ export default function MyRegistrations() {
                     Event Details
                   </Link>
                 )}
+                {reg.team?._id && (
+                  <Link to={`/student/teams/${reg.team._id}`} className='admin-link-btn'>
+                    Manage Team
+                  </Link>
+                )}
                 {reg.status === 'pending' && (
                   <button
                     type='button'
