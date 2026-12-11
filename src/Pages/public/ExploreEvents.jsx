@@ -74,7 +74,7 @@ export default function ExploreEvents() {
     fetchEvents(INITIAL_FILTERS);
     apiRequest('/colleges')
       .then((res) => setColleges(res.data || []))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleTextChange = (e) => {
@@ -295,7 +295,7 @@ export default function ExploreEvents() {
                 title='Grid view'
               >
                 <LayoutGrid size={16} />
-              </button>
+              </button>--
               <button
                 type='button'
                 className={`explore-view-btn ${viewMode === 'list' ? 'active' : ''}`}
