@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
+import { COLLEGE_ADMIN_NAV_ITEMS } from '../college-admin/collegeAdminNav';
 import { apiRequest } from '../../services/api';
 import '../platform-admin/AdminPages.css';
 
@@ -44,8 +45,12 @@ export default function RegistrationDetails() {
     }
   };
 
+  const isCollegeAdmin = localStorage.getItem('role') === 'collegeAdmin';
+  const navItems = isCollegeAdmin ? COLLEGE_ADMIN_NAV_ITEMS : COORDINATOR_NAV_ITEMS;
+  const roleLabel = isCollegeAdmin ? 'College Admin' : 'Coordinator';
+
   return (
-    <DashboardLayout title='Coordinator' roleLabel='Coordinator' navItems={COORDINATOR_NAV_ITEMS}>
+    <DashboardLayout title={roleLabel} roleLabel={roleLabel} navItems={navItems}>
       <div className='admin-header'>
         <div>
           <h1>Registration Details</h1>

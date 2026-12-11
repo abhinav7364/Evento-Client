@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
+import { COLLEGE_ADMIN_NAV_ITEMS } from '../college-admin/collegeAdminNav';
 import { apiRequest } from '../../services/api';
 import '../platform-admin/AdminPages.css';
 
@@ -47,14 +48,18 @@ export default function EventRegistrations() {
     }
   };
 
+  const isCollegeAdmin = localStorage.getItem('role') === 'collegeAdmin';
+  const navItems = isCollegeAdmin ? COLLEGE_ADMIN_NAV_ITEMS : COORDINATOR_NAV_ITEMS;
+  const roleLabel = isCollegeAdmin ? 'College Admin' : 'Coordinator';
+
   return (
-    <DashboardLayout title='Coordinator' roleLabel='Coordinator' navItems={COORDINATOR_NAV_ITEMS}>
+    <DashboardLayout title={roleLabel} roleLabel={roleLabel} navItems={navItems}>
       <div className='admin-header'>
         <div>
           <h1>Event Registrations</h1>
           <p>View registered participants and check in attendees by code.</p>
         </div>
-        <Link to='/coordinator/events' className='admin-link-btn'>
+        <Link to={isCollegeAdmin ? '/college-admin/events' : '/coordinator/events'} className='admin-link-btn'>
           Back to Events
         </Link>
       </div>
