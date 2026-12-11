@@ -53,6 +53,7 @@ import PlatformAdminDashboard from './Pages/platform-admin/PlatformAdminDashboar
 import CollegeApplications from './Pages/platform-admin/CollegeApplications';
 import ApplicationDetails from './Pages/platform-admin/ApplicationDetails';
 import Colleges from './Pages/platform-admin/Colleges';
+import AccountProfile from './Pages/AccountProfile';
 
 export default function App() {
   return (
@@ -157,6 +158,14 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path='/coordinator/profile'
+            element={
+              <ProtectedRoute allowedRoles={['coordinator']}>
+                <AccountProfile />
+              </ProtectedRoute>
+            }
+          />
 
           {/* College Admin */}
           <Route
@@ -207,6 +216,14 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path='/college-admin/my-profile'
+            element={
+              <ProtectedRoute allowedRoles={['collegeAdmin']}>
+                <AccountProfile />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Platform Admin */}
           <Route
@@ -238,6 +255,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['platformAdmin']}>
                 <Colleges />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path='/platform-admin/profile'
+            element={
+              <ProtectedRoute allowedRoles={['platformAdmin']}>
+                <AccountProfile />
               </ProtectedRoute>
             }
           />
