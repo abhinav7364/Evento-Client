@@ -1,28 +1,22 @@
-*{
-    padding: 0px;
-    margin: 0px;
-    font-family: serif;
-}
-
-.main{
+.main {
     background: linear-gradient(to right, #9C8FE1, #AE6DDA);
 
 }
 
-.box{
+.box {
     height: 450px;
     width: 800px;
     position: relative;
     border-radius: 20px;
 }
 
-.box img{
+.box img {
     height: 450px;
     width: 300px;
     position: absolute;
 }
 
-.login_form{
+.login_form {
     position: absolute;
     right: 0px;
     height: 450px;
@@ -31,7 +25,7 @@
     border: none;
     box-shadow: 0 0 5px rgb(59, 56, 56);
     outline: none;
-    width: 500px; 
+    width: 500px;
     justify-content: center;
     gap: 30px;
     align-items: center;
@@ -39,7 +33,7 @@
     font-family: 'Times New Roman', Times, serif;
 }
 
-.login_card{
+.login_card {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -48,7 +42,7 @@
     padding-right: 10px;
 }
 
-input{
+input {
     border-radius: 7px;
     height: 30px;
     border-color: #c9c4ce;
@@ -57,29 +51,30 @@ input{
     padding: 12px 15px;
 }
 
-input:focus{
-    border-color: #0b0c0f; 
-    box-shadow: 0 0 5px rgb(124, 106, 73, 0.5); 
+input:focus {
+    border-color: #0b0c0f;
+    box-shadow: 0 0 5px rgb(124, 106, 73, 0.5);
 }
 
-input:focus::placeholder{
+input:focus::placeholder {
     color: rgb(27, 27, 25);
 }
 
-.title{
+.title {
     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-    color: #8a40bb;;
+    color: #8a40bb;
+    ;
 }
 
-button{
+button {
     border-radius: 20px;
     height: 40px;
-    background: linear-gradient(to right, #546CE6,#7E1ED2);
+    background: linear-gradient(to right, #546CE6, #7E1ED2);
     color: wheat;
     /* cursor: pointer; */
 }
 
-.forgot_password{
+.forgot_password {
     /* border: 2px solid black; */
     display: flex;
     justify-content: end;
@@ -87,7 +82,7 @@ button{
     cursor: pointer;
 }
 
-.sign_up{
+.sign_up {
     color: #8a40bb;
     cursor: pointer;
 }
