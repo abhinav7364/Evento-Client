@@ -100,7 +100,7 @@ export default function Login() {
             <Link to='/forgot-password'>forgot password</Link>
           </div>
 
-          <button type='submit' disabled={loading}>
+          <button type='submit' className='login_btn' disabled={loading}>
             {loading ? 'LOGGING IN...' : 'LOGIN'}
           </button>
 

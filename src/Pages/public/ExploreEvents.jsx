@@ -295,7 +295,7 @@ export default function ExploreEvents() {
                 title='Grid view'
               >
                 <LayoutGrid size={16} />
-              </button>--
+              </button>
               <button
                 type='button'
                 className={`explore-view-btn ${viewMode === 'list' ? 'active' : ''}`}

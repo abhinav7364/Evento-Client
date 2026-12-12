@@ -36,7 +36,7 @@ input {
     border-radius: 3px;
 }
 
-button {
+.coord_reg_btn {
     width: 150px;
     height: 25px;
     border-radius: 5px;

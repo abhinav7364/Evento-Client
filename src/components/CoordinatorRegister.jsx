@@ -59,7 +59,7 @@ export default function CoordinatorRegister() {
                 Password
                 <input type="text" name='password' onChange={HandleChange}/>
             </label>
-            <button type='submit'>Register</button>
+            <button type='submit' className='coord_reg_btn'>Register</button>
         </form>
 
       
