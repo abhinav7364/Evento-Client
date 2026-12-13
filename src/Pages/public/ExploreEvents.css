@@ -9,7 +9,6 @@
 
 /* Straight horizontal filter bar directly under NavBar */
 .explore-bar-wrapper {
-  margin-top: -30px;
   width: 100%;
   background-color: #fbf6f6;
   border-top: 1px solid #e2e8f0;

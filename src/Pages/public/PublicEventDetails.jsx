@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import NavBar from '../../components/NavBar';
 import { apiRequest } from '../../services/api';
 
 export default function PublicEventDetails() {
@@ -98,21 +97,11 @@ export default function PublicEventDetails() {
   };
 
   if (loading) {
-    return (
-      <div>
-        <NavBar />
-        <p style={{ padding: '0 24px' }}>Loading event...</p>
-      </div>
-    );
+    return <p style={{ padding: '0 24px' }}>Loading event...</p>;
   }
 
   if (!event) {
-    return (
-      <div>
-        <NavBar />
-        <p style={{ padding: '0 24px' }}>{error || 'Event not found'}</p>
-      </div>
-    );
+    return <p style={{ padding: '0 24px' }}>{error || 'Event not found'}</p>;
   }
 
   const isStudent = localStorage.getItem('role') === 'student';
@@ -123,7 +112,6 @@ export default function PublicEventDetails() {
 
   return (
     <div>
-      <NavBar />
       <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 24px 40px' }}>
         <h1>{event.title}</h1>
         <p>Venue: {event.venue}</p>

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import ProtectedRoute from './routes/ProtectedRoute';
+import PublicLayout from './layouts/PublicLayout';
 
 // Existing components & pages
 import Dashboard from './components/Dashboard';
@@ -62,11 +63,15 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Public */}
-          <Route path='/' element={<PublicHome />} />
-          <Route path='/explore' element={<ExploreEvents />} />
-          <Route path='/events/:id' element={<PublicEventDetails />} />
-          <Route path='/colleges/:id' element={<CollegeProfile />} />
-          <Route path='/register-college' element={<RegisterCollege />} />
+          <Route element={<PublicLayout />}>
+            <Route path='/' element={<PublicHome />} />
+            <Route path='/explore' element={<ExploreEvents />} />
+            <Route path='/events' element={<ExploreEvents />} />
+            <Route path='/events/:id' element={<PublicEventDetails />} />
+            <Route path='/colleges' element={<PublicHome />} />
+            <Route path='/colleges/:id' element={<CollegeProfile />} />
+            <Route path='/register-college' element={<RegisterCollege />} />
+          </Route>
 
           {/* Auth */}
           <Route path='/login' element={<Login />} />

@@ -15,7 +15,6 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import NavBar from '../../components/NavBar';
 import { apiRequest } from '../../services/api';
 import './ExploreEvents.css';
 
@@ -145,8 +144,6 @@ export default function ExploreEvents() {
 
   return (
     <div className='explore-page'>
-      <NavBar />
-
       {/* Straight Filter Bar Directly Under NavBar */}
       <section className='explore-bar-wrapper' aria-label='Event filters'>
         <form className='explore-bar-inner' onSubmit={handleSearch}>

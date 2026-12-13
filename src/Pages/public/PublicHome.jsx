@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Calendar, MapPin, Sparkles, Users } from 'lucide-react';
-import NavBar from '../../components/NavBar';
 import { apiRequest } from '../../services/api';
 import './PublicHome.css';
 
@@ -36,8 +35,6 @@ export default function PublicHome() {
 
   return (
     <div className='home-page'>
-      <NavBar />
-
       {/* Hero Section */}
       <section className='home-hero'>
         <div className='home-hero-inner'>
