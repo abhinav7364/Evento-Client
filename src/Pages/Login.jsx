@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import './Login.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock } from 'lucide-react';
+import { AlertCircle, ArrowRight, Lock, Mail } from 'lucide-react';
 import { apiRequest } from '../services/api';
 
 const ROLE_HOME_ROUTES = {
@@ -59,59 +58,93 @@ export default function Login() {
   };
 
   return (
-    <div className='main'>
-      <div className='box'>
-        <form onSubmit={handleSubmit} className='login_form'>
-          <h2 className='title'>EVENTO</h2>
+    <div className='w-full max-w-md bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-8'>
+      <div className='mb-6'>
+        <h2 className='text-2xl font-bold text-text tracking-tight'>Welcome back</h2>
+        <p className='text-sm text-text-muted mt-1'>
+          Sign in with your email or coordinator username.
+        </p>
+      </div>
 
-          {error && <p>{error}</p>}
+      {error && (
+        <div
+          role='alert'
+          className='mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+        >
+          <AlertCircle size={17} className='shrink-0 mt-0.5' />
+          <span>{error}</span>
+        </div>
+      )}
 
-          <div className='login_container'>
-            <div className='login_card'>
-              <label>Email or Username</label>
-              <Mail />
-            </div>
+      <form onSubmit={handleSubmit} className='space-y-4'>
+        <div>
+          <label htmlFor='login-identifier' className='block text-sm font-medium text-text mb-1.5'>
+            Email or Username
+          </label>
+          <div className='relative'>
+            <Mail
+              size={17}
+              className='absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+            />
             <input
+              id='login-identifier'
               type='text'
               name='identifier'
               value={formData.identifier}
               placeholder='Enter your email or username'
               onChange={handleChange}
               required
+              className='w-full rounded-lg border border-border-strong bg-surface pl-10 pr-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
             />
           </div>
+        </div>
 
-          <div className='login_container'>
-            <div className='login_card'>
-              <label>Password</label>
-              <Lock />
-            </div>
+        <div>
+          <div className='flex items-center justify-between mb-1.5'>
+            <label htmlFor='login-password' className='block text-sm font-medium text-text'>
+              Password
+            </label>
+            <Link
+              to='/forgot-password'
+              className='text-xs font-medium text-primary hover:text-primary-dark hover:underline'
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <div className='relative'>
+            <Lock
+              size={17}
+              className='absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+            />
             <input
+              id='login-password'
               type='password'
               name='password'
               value={formData.password}
               placeholder='Enter your password'
               onChange={handleChange}
               required
+              className='w-full rounded-lg border border-border-strong bg-surface pl-10 pr-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
             />
           </div>
+        </div>
 
-          <div className='forgot_password'>
-            <Link to='/forgot-password'>forgot password</Link>
-          </div>
+        <button
+          type='submit'
+          disabled={loading}
+          className='w-full mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+        >
+          <span>{loading ? 'Signing in...' : 'Sign In'}</span>
+          {!loading && <ArrowRight size={16} />}
+        </button>
+      </form>
 
-          <button type='submit' className='login_btn' disabled={loading}>
-            {loading ? 'LOGGING IN...' : 'LOGIN'}
-          </button>
-
-          <div>
-            <span>new account? </span>
-            <Link to='/register' className='sign_up'>
-              sign up
-            </Link>
-          </div>
-        </form>
-      </div>
+      <p className='mt-6 text-center text-sm text-text-muted'>
+        New to Evento?{' '}
+        <Link to='/register' className='font-semibold text-primary hover:text-primary-dark hover:underline'>
+          Create a student account
+        </Link>
+      </p>
     </div>
   );
 }

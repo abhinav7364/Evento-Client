@@ -68,7 +68,7 @@ export default function AuthLayout() {
       </aside>
 
       {/* Right Centered Authentication Content Area */}
-      <main className='flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-x-auto'>
+      <main className='flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-x-hidden'>
         <div className='w-full max-w-xl flex flex-col items-center justify-center'>
           <Outlet />
         </div>
