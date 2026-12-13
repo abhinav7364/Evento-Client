@@ -124,6 +124,63 @@ export default function CoordinatorDashboard() {
           </div>
         </div>
 
+        {/* Assigned Fests */}
+        <section className='space-y-4'>
+          <div className='flex items-center justify-between gap-3'>
+            <h2 className='text-lg sm:text-xl font-bold text-text'>My Assigned Fests</h2>
+          </div>
+
+          {loading ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              Loading assigned fests...
+            </div>
+          ) : fests.length === 0 ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              No fests assigned yet.
+            </div>
+          ) : (
+            <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
+              {fests.map((fest) => {
+                const isPublished = fest.status === 'published';
+                return (
+                  <article
+                    key={fest._id}
+                    className='rounded-xl border border-border bg-surface p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-border-strong transition-colors'
+                  >
+                    <div className='space-y-2.5'>
+                      {fest.status && (
+                        <span
+                          className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                            isPublished
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
+                        >
+                          {fest.status}
+                        </span>
+                      )}
+                      <h3 className='text-base font-bold text-text'>
+                        {fest.title || fest.name || 'Fest'}
+                      </h3>
+                      {fest.description && (
+                        <p className='text-sm text-text-muted line-clamp-2'>{fest.description}</p>
+                      )}
+                      <div className='space-y-1 text-sm text-text-muted'>
+                        {fest.startDate && (
+                          <div>Start: {new Date(fest.startDate).toLocaleDateString()}</div>
+                        )}
+                        {fest.endDate && (
+                          <div>End: {new Date(fest.endDate).toLocaleDateString()}</div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {/* Assigned Events */}
         <section className='space-y-4'>
           <div className='flex items-center justify-between gap-3'>
