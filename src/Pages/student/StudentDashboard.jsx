@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, ClipboardList, Clock, Compass } from 'lucide-react';
+import { AlertCircle, ArrowRight, CalendarCheck, ClipboardList, Clock, Compass } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { STUDENT_NAV_ITEMS } from './studentNav';
 import { apiRequest } from '../../services/api';
-import '../platform-admin/AdminPages.css';
+
+const STATUS_BADGE_CLASSES = {
+  confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  cancelled: 'bg-red-50 text-red-700 border-red-200',
+  expired: 'bg-red-50 text-red-700 border-red-200',
+};
 
 export default function StudentDashboard() {
   const [user, setUser] = useState(null);
@@ -36,88 +42,148 @@ export default function StudentDashboard() {
 
   return (
     <DashboardLayout title='Student' roleLabel='Student' navItems={STUDENT_NAV_ITEMS}>
-      <div className='admin-header'>
-        <div>
-          <h1>{user ? `Welcome, ${user.name || user.username}` : 'Student Dashboard'}</h1>
-          <p>Overview of your event registrations and upcoming participation.</p>
-        </div>
-        <div className='admin-nav-links'>
-          <Link to='/explore' className='admin-link-btn primary'>
-            <Compass size={16} /> Explore Events
-          </Link>
-          <Link to='/student/registrations' className='admin-link-btn'>
-            My Registrations
-          </Link>
-        </div>
-      </div>
-
-      {error && <p className='admin-alert error'>{error}</p>}
-
-      <div className='stats-grid'>
-        <div className='stat-card'>
-          <div className='stat-label'>
-            <ClipboardList size={16} />
-            Total Registrations
+      <div className='space-y-6'>
+        {/* Page Header */}
+        <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div>
+            <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>
+              {user ? `Welcome, ${user.name || user.username}` : 'Student Dashboard'}
+            </h1>
+            <p className='text-sm text-text-muted mt-1'>
+              Overview of your event registrations and upcoming participation.
+            </p>
           </div>
-          <div className='stat-value'>{loading ? '...' : registrations.length}</div>
-        </div>
-
-        <div className='stat-card'>
-          <div className='stat-label'>
-            <CalendarCheck size={16} />
-            Confirmed
+          <div className='flex flex-wrap items-center gap-2.5'>
+            <Link
+              to='/explore'
+              className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+            >
+              <Compass size={16} />
+              <span>Explore Events</span>
+            </Link>
+            <Link
+              to='/student/registrations'
+              className='inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+            >
+              <span>My Registrations</span>
+            </Link>
           </div>
-          <div className='stat-value'>{loading ? '...' : confirmedCount}</div>
         </div>
 
-        <div className='stat-card'>
-          <div className='stat-label'>
-            <Clock size={16} />
-            Pending Hold
-          </div>
-          <div className='stat-value'>{loading ? '...' : pendingCount}</div>
-        </div>
-      </div>
-
-      <section>
-        <div className='admin-header'>
-          <h2>Recent Registrations</h2>
-          <Link to='/student/registrations' className='admin-link-btn'>
-            View All
-          </Link>
-        </div>
-
-        {loading ? (
-          <p className='admin-alert'>Loading registrations...</p>
-        ) : registrations.length === 0 ? (
-          <p className='admin-alert'>You have not registered for any events yet.</p>
-        ) : (
-          <div className='admin-grid'>
-            {registrations.slice(0, 3).map((reg) => (
-              <article key={reg._id} className='admin-card'>
-                <div>
-                  <span className='admin-badge'>{reg.status}</span>
-                  <h3>{reg.event?.title || 'Event'}</h3>
-                  <div className='admin-meta'>
-                    <span>Type: {reg.registrationType}</span>
-                    {reg.registrationCode && <span>Code: {reg.registrationCode}</span>}
-                    {reg.event?.date && (
-                      <span>Date: {new Date(reg.event.date).toLocaleDateString()}</span>
-                    )}
-                  </div>
-                </div>
-                <div className='admin-actions'>
-                  {reg.event?._id && (
-                    <Link to={`/events/${reg.event._id}`} className='admin-link-btn'>
-                      View Event
-                    </Link>
-                  )}
-                </div>
-              </article>
-            ))}
+        {error && (
+          <div
+            role='alert'
+            className='flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+          >
+            <AlertCircle size={17} className='shrink-0 mt-0.5' />
+            <span>{error}</span>
           </div>
         )}
-      </section>
+
+        {/* Stats Grid */}
+        <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
+          <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
+            <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
+              <ClipboardList size={16} className='text-primary' />
+              <span>Total Registrations</span>
+            </div>
+            <div className='mt-2 text-3xl font-bold text-text'>
+              {loading ? '...' : registrations.length}
+            </div>
+          </div>
+
+          <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
+            <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
+              <CalendarCheck size={16} className='text-emerald-600' />
+              <span>Confirmed</span>
+            </div>
+            <div className='mt-2 text-3xl font-bold text-text'>
+              {loading ? '...' : confirmedCount}
+            </div>
+          </div>
+
+          <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
+            <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
+              <Clock size={16} className='text-amber-600' />
+              <span>Pending Hold</span>
+            </div>
+            <div className='mt-2 text-3xl font-bold text-text'>
+              {loading ? '...' : pendingCount}
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Registrations */}
+        <section className='space-y-4'>
+          <div className='flex items-center justify-between gap-3'>
+            <h2 className='text-lg sm:text-xl font-bold text-text'>Recent Registrations</h2>
+            <Link
+              to='/student/registrations'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+            >
+              <span>View All</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              Loading registrations...
+            </div>
+          ) : registrations.length === 0 ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              You have not registered for any events yet.
+            </div>
+          ) : (
+            <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
+              {registrations.slice(0, 3).map((reg) => {
+                const badgeClass =
+                  STATUS_BADGE_CLASSES[reg.status] ||
+                  'bg-primary-bg text-primary border-border';
+                return (
+                  <article
+                    key={reg._id}
+                    className='rounded-xl border border-border bg-surface p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-border-strong transition-colors'
+                  >
+                    <div className='space-y-2.5'>
+                      <span
+                        className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeClass}`}
+                      >
+                        {reg.status}
+                      </span>
+                      <h3 className='text-base font-bold text-text'>
+                        {reg.event?.title || 'Event'}
+                      </h3>
+                      <div className='space-y-1 text-sm text-text-muted'>
+                        <div className='capitalize'>Type: {reg.registrationType}</div>
+                        {reg.registrationCode && (
+                          <div>
+                            Code: <span className='font-medium text-text'>{reg.registrationCode}</span>
+                          </div>
+                        )}
+                        {reg.event?.date && (
+                          <div>Date: {new Date(reg.event.date).toLocaleDateString()}</div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className='pt-3 border-t border-border flex flex-wrap gap-2'>
+                      {reg.event?._id && (
+                        <Link
+                          to={`/events/${reg.event._id}`}
+                          className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        >
+                          <span>View Event</span>
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </DashboardLayout>
   );
 }
