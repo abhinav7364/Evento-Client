@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
 import { apiRequest } from '../../services/api';
-import '../platform-admin/AdminPages.css';
+
+const INPUT_CLASS =
+  'w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15';
 
 export default function EditEvent() {
   const { id } = useParams();
@@ -68,52 +71,140 @@ export default function EditEvent() {
 
   return (
     <DashboardLayout title='Coordinator' roleLabel='Coordinator' navItems={COORDINATOR_NAV_ITEMS}>
-      <div className='admin-header'>
-        <div>
-          <h1>Edit Event</h1>
-          <p>Update event details.</p>
-        </div>
-        <Link to='/coordinator/events' className='admin-link-btn'>
-          Back to My Events
-        </Link>
-      </div>
-
-      {loading && <p className='admin-alert'>Loading event...</p>}
-      {error && <p className='admin-alert error'>{error}</p>}
-
-      {!loading && (
-        <form className='admin-card' onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
-          <label>
-            <div>Title</div>
-            <input name='title' value={formData.title} onChange={handleChange} required style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <label>
-            <div>Venue</div>
-            <input name='venue' value={formData.venue} onChange={handleChange} required style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <label>
-            <div>Date</div>
-            <input type='date' name='date' value={formData.date} onChange={handleChange} required style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <label>
-            <div>Time</div>
-            <input name='time' value={formData.time} onChange={handleChange} style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <label>
-            <div>Fee (INR)</div>
-            <input type='number' min='0' step='0.01' name='fee' value={formData.fee} onChange={handleChange} style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <label>
-            <div>Description</div>
-            <textarea name='description' rows={3} value={formData.description} onChange={handleChange} style={{ width: '100%', padding: '8px 10px', marginTop: 4 }} />
-          </label>
-          <div className='admin-actions'>
-            <button type='submit' className='btn-approve' disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button>
+      <div className='space-y-6'>
+        <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div>
+            <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>Edit Event</h1>
+            <p className='text-sm text-text-muted mt-1'>Update event details.</p>
           </div>
-        </form>
-      )}
+          <Link
+            to='/coordinator/events'
+            className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+          >
+            <ArrowLeft size={16} />
+            <span>Back to My Events</span>
+          </Link>
+        </div>
+
+        {error && (
+          <div
+            role='alert'
+            className='max-w-2xl flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+          >
+            <AlertCircle size={17} className='shrink-0 mt-0.5' />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {loading ? (
+          <div className='max-w-2xl rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+            Loading event...
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className='max-w-2xl rounded-xl border border-border bg-surface p-6 shadow-xs space-y-4'
+          >
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+              <div className='sm:col-span-2'>
+                <label htmlFor='edit-title' className='block text-sm font-medium text-text mb-1.5'>
+                  Title
+                </label>
+                <input
+                  id='edit-title'
+                  name='title'
+                  value={formData.title}
+                  onChange={handleChange}
+                  required
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className='sm:col-span-2'>
+                <label htmlFor='edit-venue' className='block text-sm font-medium text-text mb-1.5'>
+                  Venue
+                </label>
+                <input
+                  id='edit-venue'
+                  name='venue'
+                  value={formData.venue}
+                  onChange={handleChange}
+                  required
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor='edit-date' className='block text-sm font-medium text-text mb-1.5'>
+                  Date
+                </label>
+                <input
+                  id='edit-date'
+                  type='date'
+                  name='date'
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor='edit-time' className='block text-sm font-medium text-text mb-1.5'>
+                  Time
+                </label>
+                <input
+                  id='edit-time'
+                  name='time'
+                  value={formData.time}
+                  onChange={handleChange}
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor='edit-fee' className='block text-sm font-medium text-text mb-1.5'>
+                  Fee (INR)
+                </label>
+                <input
+                  id='edit-fee'
+                  type='number'
+                  min='0'
+                  step='0.01'
+                  name='fee'
+                  value={formData.fee}
+                  onChange={handleChange}
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className='sm:col-span-2'>
+                <label htmlFor='edit-desc' className='block text-sm font-medium text-text mb-1.5'>
+                  Description
+                </label>
+                <textarea
+                  id='edit-desc'
+                  name='description'
+                  rows={3}
+                  value={formData.description}
+                  onChange={handleChange}
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className='pt-2'>
+              <button
+                type='submit'
+                disabled={saving}
+                className='inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+              >
+                {saving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </DashboardLayout>
   );
 }
