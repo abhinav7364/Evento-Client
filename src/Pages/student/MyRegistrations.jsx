@@ -72,7 +72,7 @@ export default function MyRegistrations() {
             </p>
           </div>
           <Link
-            to='/explore'
+            to='/events'
             className='inline-flex items-center gap-2 self-start sm:self-auto rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
           >
             <Compass size={16} />
@@ -143,6 +143,11 @@ export default function MyRegistrations() {
                         <div>Date: {new Date(reg.event.date).toLocaleDateString()}</div>
                       )}
                       {reg.team?.name && <div>Team: {reg.team.name}</div>}
+                      {reg.status === 'pending' && reg.holdExpiresAt && (
+                        <div className='text-amber-700 font-medium'>
+                          Hold Expires: {new Date(reg.holdExpiresAt).toLocaleString()}
+                        </div>
+                      )}
                     </div>
                   </div>
 

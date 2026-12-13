@@ -1,6 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CalendarCheck, ClipboardList, Clock, Compass } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Calendar,
+  CalendarCheck,
+  ClipboardList,
+  Clock,
+  Compass,
+  MapPin,
+  Ticket,
+} from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { STUDENT_NAV_ITEMS } from './studentNav';
 import { apiRequest } from '../../services/api';
@@ -40,9 +50,26 @@ export default function StudentDashboard() {
   const confirmedCount = registrations.filter((r) => r.status === 'confirmed').length;
   const pendingCount = registrations.filter((r) => r.status === 'pending').length;
 
+  const upcomingConfirmedEvents = useMemo(() => {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    return registrations
+      .filter((r) => {
+        if (r.status !== 'confirmed') return false;
+        if (!r.event?.date) return true;
+        return new Date(r.event.date) >= startOfToday;
+      })
+      .sort((a, b) => {
+        const dateA = a.event?.date ? new Date(a.event.date).getTime() : Number.MAX_SAFE_INTEGER;
+        const dateB = b.event?.date ? new Date(b.event.date).getTime() : Number.MAX_SAFE_INTEGER;
+        return dateA - dateB;
+      });
+  }, [registrations]);
+
   return (
     <DashboardLayout title='Student' roleLabel='Student' navItems={STUDENT_NAV_ITEMS}>
-      <div className='space-y-6'>
+      <div className='space-y-8'>
         {/* Page Header */}
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
           <div>
@@ -55,7 +82,7 @@ export default function StudentDashboard() {
           </div>
           <div className='flex flex-wrap items-center gap-2.5'>
             <Link
-              to='/explore'
+              to='/events'
               className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
             >
               <Compass size={16} />
@@ -113,6 +140,100 @@ export default function StudentDashboard() {
           </div>
         </div>
 
+        {/* Upcoming Confirmed Events */}
+        <section className='space-y-4'>
+          <div className='flex items-center justify-between gap-3'>
+            <h2 className='text-lg sm:text-xl font-bold text-text'>Upcoming Confirmed Events</h2>
+            <Link
+              to='/student/registrations'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+            >
+              <span>All Registrations</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              Loading upcoming events...
+            </div>
+          ) : upcomingConfirmedEvents.length === 0 ? (
+            <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+              No upcoming confirmed events yet.
+            </div>
+          ) : (
+            <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
+              {upcomingConfirmedEvents.map((reg) => (
+                <article
+                  key={reg._id}
+                  className='rounded-xl border border-border bg-surface p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-border-strong transition-colors'
+                >
+                  <div className='space-y-2.5'>
+                    <span
+                      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_BADGE_CLASSES.confirmed}`}
+                    >
+                      confirmed
+                    </span>
+                    <h3 className='text-base font-bold text-text'>
+                      {reg.event?.title || 'Event'}
+                    </h3>
+                    <div className='space-y-1.5 text-sm text-text-muted'>
+                      {reg.event?.date && (
+                        <div className='flex items-center gap-2'>
+                          <Calendar size={14} className='shrink-0 text-primary' />
+                          <span>
+                            {new Date(reg.event.date).toLocaleDateString()}
+                            {reg.event?.time ? ` • ${reg.event.time}` : ''}
+                          </span>
+                        </div>
+                      )}
+                      {!reg.event?.date && reg.event?.time && (
+                        <div className='flex items-center gap-2'>
+                          <Clock size={14} className='shrink-0 text-primary' />
+                          <span>{reg.event.time}</span>
+                        </div>
+                      )}
+                      {reg.event?.venue && (
+                        <div className='flex items-center gap-2'>
+                          <MapPin size={14} className='shrink-0 text-primary' />
+                          <span>{reg.event.venue}</span>
+                        </div>
+                      )}
+                      {reg.registrationCode && (
+                        <div className='flex items-center gap-2'>
+                          <Ticket size={14} className='shrink-0 text-primary' />
+                          <span>
+                            Code: <span className='font-medium text-text'>{reg.registrationCode}</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className='pt-3 border-t border-border flex flex-wrap gap-2'>
+                    {reg.event?._id && (
+                      <Link
+                        to={`/events/${reg.event._id}`}
+                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                      >
+                        View Event
+                      </Link>
+                    )}
+                    {reg.team?._id && (
+                      <Link
+                        to={`/student/teams/${reg.team._id}`}
+                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                      >
+                        Manage Team
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Recent Registrations */}
         <section className='space-y-4'>
           <div className='flex items-center justify-between gap-3'>
@@ -164,6 +285,11 @@ export default function StudentDashboard() {
                         {reg.event?.date && (
                           <div>Date: {new Date(reg.event.date).toLocaleDateString()}</div>
                         )}
+                        {reg.status === 'pending' && reg.holdExpiresAt && (
+                          <div className='text-amber-700 font-medium'>
+                            Hold Expires: {new Date(reg.holdExpiresAt).toLocaleString()}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -174,6 +300,14 @@ export default function StudentDashboard() {
                           className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
                         >
                           <span>View Event</span>
+                        </Link>
+                      )}
+                      {reg.team?._id && (
+                        <Link
+                          to={`/student/teams/${reg.team._id}`}
+                          className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        >
+                          <span>Manage Team</span>
                         </Link>
                       )}
                     </div>
