@@ -56,15 +56,12 @@ export default function StudentDashboard() {
 
     return registrations
       .filter((r) => {
-        if (r.status !== 'confirmed') return false;
-        if (!r.event?.date) return true;
-        return new Date(r.event.date) >= startOfToday;
+        if (r.status !== 'confirmed' || !r.event?.date) return false;
+        const eventDate = new Date(r.event.date);
+        if (Number.isNaN(eventDate.getTime())) return false;
+        return eventDate >= startOfToday;
       })
-      .sort((a, b) => {
-        const dateA = a.event?.date ? new Date(a.event.date).getTime() : Number.MAX_SAFE_INTEGER;
-        const dateB = b.event?.date ? new Date(b.event.date).getTime() : Number.MAX_SAFE_INTEGER;
-        return dateA - dateB;
-      });
+      .sort((a, b) => new Date(a.event.date).getTime() - new Date(b.event.date).getTime());
   }, [registrations]);
 
   return (
