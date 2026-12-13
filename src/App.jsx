@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import ProtectedRoute from './routes/ProtectedRoute';
 import PublicLayout from './layouts/PublicLayout';
+import AuthLayout from './layouts/AuthLayout';
 
 // Existing components & pages
 import Dashboard from './components/Dashboard';
@@ -72,12 +73,14 @@ export default function App() {
           </Route>
 
           {/* Auth */}
-          <Route path='/login' element={<Login />} />
-          <Route path='/register' element={<StudentRegistration />} />
-          <Route path='/forgot-password' element={<ForgotPassword />} />
-          <Route path='/reset-password/:token' element={<ResetPassword />} />
-          <Route path='/verify-email/:token' element={<EmailVerification />} />
-          <Route path='/set-password/:token' element={<SetPassword />} />
+          <Route element={<AuthLayout />}>
+            <Route path='/login' element={<Login />} />
+            <Route path='/register' element={<StudentRegistration />} />
+            <Route path='/forgot-password' element={<ForgotPassword />} />
+            <Route path='/reset-password/:token' element={<ResetPassword />} />
+            <Route path='/verify-email/:token' element={<EmailVerification />} />
+            <Route path='/set-password/:token' element={<SetPassword />} />
+          </Route>
 
           {/* Student */}
           <Route
