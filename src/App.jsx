@@ -8,7 +8,6 @@ import PublicLayout from './layouts/PublicLayout';
 import Dashboard from './components/Dashboard';
 import CoordinatorRegister from './components/CoordinatorRegister';
 import EventRegister from './components/EventRegister';
-import CoordinatorEvents from './components/CoordinatorEvents';
 import EventDetails from './components/EventDetails';
 import Login from './Pages/Login';
 import Home from './Pages/Home';
@@ -68,7 +67,6 @@ export default function App() {
             <Route path='/explore' element={<ExploreEvents />} />
             <Route path='/events' element={<ExploreEvents />} />
             <Route path='/events/:id' element={<PublicEventDetails />} />
-            <Route path='/colleges' element={<PublicHome />} />
             <Route path='/colleges/:id' element={<CollegeProfile />} />
             <Route path='/register-college' element={<RegisterCollege />} />
           </Route>
@@ -286,7 +284,6 @@ export default function App() {
           <Route path='/coordinator/register' element={<CoordinatorRegister />} />
           <Route path='/home' element={<Home />} />
           <Route path='/add' element={<EventRegister />} />
-          <Route path='/events' element={<CoordinatorEvents />} />
           <Route path='/coordinator/events/:id' element={<EventDetails />} />
         </Routes>
       </BrowserRouter>
