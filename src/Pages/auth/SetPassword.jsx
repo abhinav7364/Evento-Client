@@ -65,7 +65,7 @@ export default function SetPassword() {
 
   if (checking) {
     return (
-      <div className='w-full max-w-md bg-surface border border-border rounded-2xl shadow-sm p-8 text-center'>
+      <div className='w-full py-8 text-center'>
         <Loader2 size={24} className='animate-spin text-primary mx-auto mb-3' />
         <p className='text-sm text-text-muted'>Verifying setup link...</p>
       </div>
@@ -73,19 +73,21 @@ export default function SetPassword() {
   }
 
   return (
-    <div className='w-full max-w-md bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-8'>
-      <div className='mb-6'>
+    <div className='w-full py-2'>
+      <div className='mb-7'>
         <div className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary-bg text-primary mb-3'>
           <ShieldCheck size={20} />
         </div>
-        <h1 className='text-2xl font-bold text-text tracking-tight'>Set College Admin Password</h1>
-        <p className='text-sm text-text-muted mt-1'>
+        <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>
+          Set College Admin Password
+        </h1>
+        <p className='text-sm text-text-muted mt-1.5'>
           Create a secure password to activate your College Admin account.
         </p>
       </div>
 
       {accountInfo && (
-        <div className='mb-5 rounded-lg border border-border bg-primary-bg/60 px-4 py-3 text-sm text-text'>
+        <div className='mb-5 rounded-xl border border-border bg-primary-bg/60 px-4 py-3 text-sm text-text'>
           <span className='font-semibold'>Account:</span> {accountInfo.username} ({accountInfo.email})
         </div>
       )}
@@ -93,7 +95,7 @@ export default function SetPassword() {
       {error && (
         <div
           role='alert'
-          className='mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+          className='mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
         >
           <AlertCircle size={17} className='shrink-0 mt-0.5' />
           <span>{error}</span>
@@ -103,7 +105,7 @@ export default function SetPassword() {
       {message && (
         <div
           role='status'
-          className='mb-5 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700'
+          className='mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700'
         >
           <CheckCircle2 size={17} className='shrink-0 mt-0.5' />
           <span>{message}</span>
@@ -111,7 +113,7 @@ export default function SetPassword() {
       )}
 
       {tokenValid ? (
-        <form onSubmit={handleSubmit} className='space-y-4'>
+        <form onSubmit={handleSubmit} className='space-y-5'>
           <div>
             <label htmlFor='setup-password' className='block text-sm font-medium text-text mb-1.5'>
               New Password
@@ -119,7 +121,7 @@ export default function SetPassword() {
             <div className='relative'>
               <Lock
                 size={17}
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
               />
               <input
                 id='setup-password'
@@ -128,7 +130,7 @@ export default function SetPassword() {
                 placeholder='At least 6 characters'
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className='w-full rounded-lg border border-border-strong bg-surface pl-10 pr-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
+                className='w-full rounded-xl border border-border-strong bg-bg/50 pl-10 pr-4 py-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
               />
             </div>
           </div>
@@ -140,7 +142,7 @@ export default function SetPassword() {
             <div className='relative'>
               <Lock
                 size={17}
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
               />
               <input
                 id='setup-confirm'
@@ -149,7 +151,7 @@ export default function SetPassword() {
                 placeholder='Re-enter password'
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className='w-full rounded-lg border border-border-strong bg-surface pl-10 pr-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
+                className='w-full rounded-xl border border-border-strong bg-bg/50 pl-10 pr-4 py-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
               />
             </div>
           </div>
@@ -157,7 +159,7 @@ export default function SetPassword() {
           <button
             type='submit'
             disabled={submitting}
-            className='w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+            className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm'
           >
             {submitting ? 'Setting Password...' : 'Set Password'}
           </button>
@@ -166,7 +168,7 @@ export default function SetPassword() {
         <p className='text-center text-sm'>
           <Link
             to='/login'
-            className='inline-flex items-center gap-1.5 font-medium text-primary hover:text-primary-dark hover:underline'
+            className='inline-flex items-center gap-1.5 font-semibold text-primary hover:text-primary-dark hover:underline'
           >
             <ArrowLeft size={15} />
             <span>Back to Login</span>
