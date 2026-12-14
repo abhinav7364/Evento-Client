@@ -175,19 +175,17 @@ export default function EventRegistrations() {
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div className='flex flex-wrap items-center gap-2'>
                   <span
-                    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                      STATUS_BADGE_CLASSES[previewData.status] ||
+                    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_BADGE_CLASSES[previewData.status] ||
                       'bg-primary-bg text-primary border-border'
-                    }`}
+                      }`}
                   >
                     {previewData.status}
                   </span>
                   <span
-                    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                      previewData.checkedIn
+                    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${previewData.checkedIn
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-surface text-text-muted border-border'
-                    }`}
+                      }`}
                   >
                     {previewData.checkedIn ? 'Already Checked In' : 'Not Checked In'}
                   </span>
@@ -337,11 +335,10 @@ export default function EventRegistrations() {
                         {reg.status}
                       </span>
                       <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                          reg.checkedIn
+                        className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${reg.checkedIn
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : 'bg-surface-muted text-text-muted border-border'
-                        }`}
+                          }`}
                       >
                         {reg.checkedIn ? 'Checked In' : 'Not Checked In'}
                       </span>

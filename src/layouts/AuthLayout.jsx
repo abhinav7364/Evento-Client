@@ -1,78 +1,109 @@
 import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { ArrowLeft, Calendar, Sparkles, Ticket, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, Music, Sparkles, Ticket, Users } from 'lucide-react';
 
 export default function AuthLayout() {
   return (
-    <div className='min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-bg text-text font-sans'>
-      {/* Left Branding & Decorative Section (stacks above form on mobile) */}
-      <aside className='bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-8'>
-        <div className='flex items-center justify-between gap-4'>
-          <Link
-            to='/'
-            className='inline-flex items-center gap-2.5 text-white font-bold text-lg tracking-tight hover:opacity-90 transition-opacity'
-          >
-            <span className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/15 border border-white/20'>
-              <Sparkles size={18} />
-            </span>
-            <span>Evento</span>
-          </Link>
+    <div className='min-h-screen w-full bg-gradient-to-br from-primary-bg via-bg to-[#EDE5FB] text-text font-sans flex items-center justify-center p-4 sm:p-6 lg:p-10'>
+      {/* Centered Rounded Two-Column Auth Container */}
+      <div className='w-full max-w-5xl bg-surface rounded-3xl shadow-xl shadow-primary/10 border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-12'>
+        {/* Left Section: Purple Promotional Panel */}
+        <aside className='lg:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#7041C6] via-[#5E32B2] to-[#3B1D7A] text-white p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-8'>
+          {/* Subtle decorative glows */}
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl'
+          />
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-purple-300/15 blur-2xl'
+          />
 
-          <Link
-            to='/'
-            className='inline-flex items-center gap-1.5 text-sm font-medium text-white/85 hover:text-white transition-colors'
-          >
-            <ArrowLeft size={16} />
-            <span>Back to Home</span>
-          </Link>
-        </div>
+          {/* Top Bar: Brand + Back to Home */}
+          <div className='relative z-10 flex items-center justify-between gap-3'>
+            <Link
+              to='/'
+              className='inline-flex items-center gap-2.5 text-white font-bold text-lg tracking-tight hover:opacity-90 transition-opacity'
+            >
+              <span className='inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 border border-white/25 backdrop-blur-xs'>
+                <Sparkles size={18} />
+              </span>
+              <span>Evento</span>
+            </Link>
 
-        <div className='space-y-6 max-w-md'>
-          <div className='space-y-3'>
-            <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/20 text-purple-100'>
-              <Sparkles size={13} />
-              Campus Event Platform
-            </span>
-            <h1 className='text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight'>
-              Where college fests and student talent connect.
-            </h1>
-            <p className='text-sm sm:text-base text-purple-100/90 leading-relaxed'>
-              Sign in or create an account to explore verified college events, form teams, and
-              manage campus registrations effortlessly.
-            </p>
+            <Link
+              to='/'
+              className='inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white/85 hover:text-white transition-colors'
+            >
+              <ArrowLeft size={15} />
+              <span>Home</span>
+            </Link>
           </div>
 
-          {/* Decorative Event Visual Cards */}
-          <div className='hidden sm:grid grid-cols-3 gap-3 pt-2' aria-hidden='true'>
-            <div className='rounded-xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
-              <Calendar size={18} className='text-purple-200 mb-2' />
-              <div className='text-xs font-semibold text-white'>College Fests</div>
-              <div className='text-[11px] text-purple-200/80'>Tech &amp; Cultural</div>
+          {/* Center Headline & Event Visuals */}
+          <div className='relative z-10 space-y-6'>
+            <div className='space-y-3'>
+              <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/20 text-purple-100'>
+                <Sparkles size={12} />
+                Campus Fests &amp; Events
+              </span>
+              <h1 className='text-2xl sm:text-3xl font-bold text-white leading-tight tracking-tight'>
+                Discover Events. Connect. Celebrate.
+              </h1>
+              <p className='text-sm text-purple-100/90 leading-relaxed'>
+                Explore verified college fests, hackathons, cultural nights, and workshops.
+                Register solo or team up with friends in seconds.
+              </p>
             </div>
-            <div className='rounded-xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
-              <Users size={18} className='text-purple-200 mb-2' />
-              <div className='text-xs font-semibold text-white'>Team Events</div>
-              <div className='text-[11px] text-purple-200/80'>Collaborate &amp; Compete</div>
-            </div>
-            <div className='rounded-xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
-              <Ticket size={18} className='text-purple-200 mb-2' />
-              <div className='text-xs font-semibold text-white'>Quick Pass</div>
-              <div className='text-[11px] text-purple-200/80'>Seamless Check-In</div>
+
+            {/* Event-themed Decorative Visual Stack (hidden on very small mobile to keep form accessible) */}
+            <div className='hidden sm:grid grid-cols-2 gap-3 pt-1' aria-hidden='true'>
+              <div className='rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
+                <div className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 mb-2'>
+                  <Calendar size={16} />
+                </div>
+                <div className='text-xs font-semibold text-white'>College Fests</div>
+                <div className='text-[11px] text-purple-200/80'>Tech, Arts &amp; Culture</div>
+              </div>
+
+              <div className='rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
+                <div className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 mb-2'>
+                  <Users size={16} />
+                </div>
+                <div className='text-xs font-semibold text-white'>Team Up</div>
+                <div className='text-[11px] text-purple-200/80'>Invite &amp; Compete</div>
+              </div>
+
+              <div className='rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
+                <div className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 mb-2'>
+                  <Ticket size={16} />
+                </div>
+                <div className='text-xs font-semibold text-white'>Instant Pass</div>
+                <div className='text-[11px] text-purple-200/80'>Easy Check-In Codes</div>
+              </div>
+
+              <div className='rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-xs'>
+                <div className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 mb-2'>
+                  <Music size={16} />
+                </div>
+                <div className='text-xs font-semibold text-white'>Campus Vibes</div>
+                <div className='text-[11px] text-purple-200/80'>Live Shows &amp; Contests</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <p className='hidden lg:block text-xs text-purple-200/75'>
-          &copy; {new Date().getFullYear()} Evento. Built for campus communities.
-        </p>
-      </aside>
+          <p className='hidden lg:block relative z-10 text-xs text-purple-200/75'>
+            &copy; {new Date().getFullYear()} Evento. All rights reserved.
+          </p>
+        </aside>
 
-      {/* Right Centered Authentication Content Area */}
-      <main className='flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-x-hidden'>
-        <div className='w-full max-w-xl flex flex-col items-center justify-center'>
-          <Outlet />
-        </div>
-      </main>
+        {/* Right Section: Clean White Authentication Form Area */}
+        <main className='lg:col-span-7 bg-surface flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-x-hidden'>
+          <div className='w-full max-w-md flex flex-col items-center justify-center'>
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
