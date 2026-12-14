@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   Building2,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   LayoutGrid,
   List,
@@ -12,6 +15,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -29,6 +33,9 @@ const INITIAL_FILTERS = {
 };
 
 const ITEMS_PER_PAGE = 9;
+
+const CONTROL_CLASS =
+  'w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors';
 
 export default function ExploreEvents() {
   const [events, setEvents] = useState([]);
@@ -73,7 +80,7 @@ export default function ExploreEvents() {
     fetchEvents(INITIAL_FILTERS);
     apiRequest('/colleges')
       .then((res) => setColleges(res.data || []))
-      .catch(() => { });
+      .catch(() => {});
   }, []);
 
   const handleTextChange = (e) => {
@@ -143,28 +150,99 @@ export default function ExploreEvents() {
   }, [appliedFilters, colleges]);
 
   return (
-    <div className='explore-page'>
-      {/* Straight Filter Bar Directly Under NavBar */}
-      <section className='explore-bar-wrapper' aria-label='Event filters'>
-        <form className='explore-bar-inner' onSubmit={handleSearch}>
-          <div className='explore-straight-bar'>
-            <div className='explore-search-input-wrap'>
-              <Search size={16} className='explore-search-icon' />
-              <input
-                type='text'
-                name='search'
-                value={filters.search}
-                placeholder='Search events...'
-                onChange={handleTextChange}
-              />
-            </div>
+    <div className='space-y-6'>
+      {/* Page Header */}
+      <section className='rounded-3xl border border-border bg-gradient-to-br from-primary-bg via-surface to-[#EDE5FB] p-6 sm:p-8 shadow-xs'>
+        <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4'>
+          <div className='space-y-2'>
+            <span className='inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-primary'>
+              <Sparkles size={13} />
+              <span>Campus Discovery</span>
+            </span>
+            <h1 className='text-2xl sm:text-4xl font-bold text-text tracking-tight'>
+              Explore Campus Events
+            </h1>
+            <p className='text-sm sm:text-base text-text-muted max-w-2xl'>
+              Discover hackathons, cultural showcases, technical competitions, and workshops hosted
+              by verified colleges.
+            </p>
+          </div>
+          <div className='self-start sm:self-auto rounded-full border border-border bg-surface px-4 py-2 text-sm font-bold text-primary shadow-2xs'>
+            {loading ? 'Loading...' : `${sortedEvents.length} Events`}
+          </div>
+        </div>
+      </section>
 
+      {/* Search & Filter Dock */}
+      <form
+        onSubmit={handleSearch}
+        aria-label='Event filters'
+        className='rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-4'
+      >
+        <div className='flex flex-col md:flex-row gap-3'>
+          <div className='relative flex-1 min-w-0'>
+            <Search
+              size={17}
+              className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+            />
+            <input
+              type='text'
+              name='search'
+              value={filters.search}
+              placeholder='Search events by title...'
+              onChange={handleTextChange}
+              className='w-full rounded-xl border border-border-strong bg-bg/50 pl-10 pr-4 py-2.5 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
+            />
+          </div>
+
+          <div className='flex flex-wrap items-center gap-2.5'>
+            <button
+              type='button'
+              onClick={() => setShowMoreFilters((prev) => !prev)}
+              className='inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+            >
+              <SlidersHorizontal size={15} />
+              <span>More Filters</span>
+              {activeChipList.length > 0 && (
+                <span className='inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold'>
+                  {activeChipList.length}
+                </span>
+              )}
+              {showMoreFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            <button
+              type='submit'
+              className='inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+            >
+              Apply
+            </button>
+
+            {activeChipList.length > 0 && (
+              <button
+                type='button'
+                onClick={handleReset}
+                className='inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              >
+                <RotateCcw size={15} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Primary Filters */}
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
+          <div>
+            <label htmlFor='filter-college' className='block text-xs font-semibold text-text-muted mb-1'>
+              College
+            </label>
             <select
-              aria-label='College'
-              className='explore-bar-control explore-bar-select'
+              id='filter-college'
               name='college'
               value={filters.college}
               onChange={(e) => handleInstantFilter('college', e.target.value)}
+              className={CONTROL_CLASS}
             >
               <option value=''>All Colleges</option>
               {colleges.map((c) => (
@@ -173,147 +251,133 @@ export default function ExploreEvents() {
                 </option>
               ))}
             </select>
+          </div>
 
+          <div>
+            <label
+              htmlFor='filter-participation'
+              className='block text-xs font-semibold text-text-muted mb-1'
+            >
+              Participation Type
+            </label>
             <select
-              aria-label='Participation Type'
-              className='explore-bar-control explore-bar-select'
+              id='filter-participation'
               name='participationType'
               value={filters.participationType}
               onChange={(e) => handleInstantFilter('participationType', e.target.value)}
+              className={CONTROL_CLASS}
             >
               <option value=''>All Types</option>
               <option value='individual'>Individual</option>
               <option value='team'>Team</option>
               <option value='both'>Both</option>
             </select>
+          </div>
 
+          <div>
+            <label htmlFor='filter-pricing' className='block text-xs font-semibold text-text-muted mb-1'>
+              Pricing
+            </label>
             <select
-              aria-label='Pricing'
-              className='explore-bar-control explore-bar-select'
+              id='filter-pricing'
               name='isPaid'
               value={filters.isPaid}
               onChange={(e) => handleInstantFilter('isPaid', e.target.value)}
+              className={CONTROL_CLASS}
             >
               <option value=''>All Pricing</option>
               <option value='false'>Free</option>
               <option value='true'>Paid</option>
             </select>
+          </div>
 
+          <div>
+            <label htmlFor='filter-date' className='block text-xs font-semibold text-text-muted mb-1'>
+              Date
+            </label>
             <input
-              aria-label='Date'
+              id='filter-date'
               type='date'
-              className='explore-bar-control'
               name='date'
               value={filters.date}
               onChange={(e) => handleInstantFilter('date', e.target.value)}
+              className={CONTROL_CLASS}
             />
-
-            <button
-              type='button'
-              className='explore-btn-secondary'
-              onClick={() => setShowMoreFilters((prev) => !prev)}
-            >
-              <SlidersHorizontal size={15} />
-              More
-              {activeChipList.length > 0 && (
-                <span className='explore-filter-badge'>{activeChipList.length}</span>
-              )}
-              {showMoreFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-            </button>
-
-            <button type='submit' className='explore-btn-primary'>
-              Search
-            </button>
-
-            {activeChipList.length > 0 && (
-              <button type='button' className='explore-btn-secondary' onClick={handleReset}>
-                <RotateCcw size={15} />
-                Reset
-              </button>
-            )}
-          </div>
-
-          {showMoreFilters && (
-            <div className='explore-more-row'>
-              <input
-                type='text'
-                name='category'
-                className='explore-bar-control'
-                value={filters.category}
-                placeholder='Category (e.g. Tech, Cultural)'
-                onChange={handleTextChange}
-              />
-              <input
-                type='text'
-                name='location'
-                className='explore-bar-control'
-                value={filters.location}
-                placeholder='Location / Venue (e.g. Main Hall)'
-                onChange={handleTextChange}
-              />
-              <button type='submit' className='explore-btn-primary'>
-                Apply
-              </button>
-            </div>
-          )}
-        </form>
-      </section>
-
-      {/* Events List Beneath Filter Bar */}
-      <main className='explore-main'>
-        <div className='explore-toolbar'>
-          <div className='explore-title-group'>
-            <h1>Explore Events</h1>
-            <p>
-              {loading
-                ? 'Loading published events...'
-                : `Showing ${paginatedEvents.length} of ${sortedEvents.length} events`}
-            </p>
-          </div>
-
-          <div className='explore-toolbar-controls'>
-            <select
-              aria-label='Sort events'
-              className='explore-sort-select'
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value='dateAsc'>Date: Soonest</option>
-              <option value='dateDesc'>Date: Latest</option>
-              <option value='feeAsc'>Fee: Low to High</option>
-              <option value='feeDesc'>Fee: High to Low</option>
-            </select>
-
-            <div className='explore-view-toggle' role='group' aria-label='View layout'>
-              <button
-                type='button'
-                className={`explore-view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                onClick={() => setViewMode('grid')}
-                title='Grid view'
-              >
-                <LayoutGrid size={16} />
-              </button>
-              <button
-                type='button'
-                className={`explore-view-btn ${viewMode === 'list' ? 'active' : ''}`}
-                onClick={() => setViewMode('list')}
-                title='List view'
-              >
-                <List size={16} />
-              </button>
-            </div>
           </div>
         </div>
 
+        {/* Expandable Additional Filters */}
+        {showMoreFilters && (
+          <div className='pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end'>
+            <div>
+              <label
+                htmlFor='filter-category'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                Category
+              </label>
+              <input
+                id='filter-category'
+                type='text'
+                name='category'
+                value={filters.category}
+                placeholder='e.g. Tech, Cultural'
+                onChange={handleTextChange}
+                className={CONTROL_CLASS}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor='filter-location'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                Location / Venue
+              </label>
+              <input
+                id='filter-location'
+                type='text'
+                name='location'
+                value={filters.location}
+                placeholder='e.g. Main Hall'
+                onChange={handleTextChange}
+                className={CONTROL_CLASS}
+              />
+            </div>
+
+            <div className='flex gap-2'>
+              <button
+                type='submit'
+                className='inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+              >
+                Apply Filters
+              </button>
+              <button
+                type='button'
+                onClick={handleReset}
+                className='inline-flex items-center justify-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Active Filter Chips */}
         {activeChipList.length > 0 && (
-          <div className='explore-active-chips'>
+          <div className='pt-2 border-t border-border flex flex-wrap items-center gap-2'>
+            <span className='text-xs font-semibold text-text-muted'>Active filters:</span>
             {activeChipList.map((chip) => (
-              <span key={chip.key} className='explore-chip'>
-                {chip.label}
+              <span
+                key={chip.key}
+                className='inline-flex items-center gap-1.5 rounded-full bg-primary-bg border border-border px-3 py-1 text-xs font-semibold text-primary'
+              >
+                <span>{chip.label}</span>
                 <button
                   type='button'
                   onClick={() => removeSingleFilter(chip.key)}
                   aria-label={`Remove ${chip.label}`}
+                  className='hover:text-primary-dark transition-colors'
                 >
                   <X size={13} />
                 </button>
@@ -321,65 +385,204 @@ export default function ExploreEvents() {
             ))}
           </div>
         )}
+      </form>
 
-        {loading && <div className='explore-status'>Loading published events...</div>}
-        {error && <div className='explore-status error'>{error}</div>}
+      {/* Toolbar */}
+      <div className='rounded-xl border border-border bg-surface px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
+        <div className='text-sm font-medium text-text-muted'>
+          {loading
+            ? 'Searching events...'
+            : `Showing ${paginatedEvents.length} of ${sortedEvents.length} events`}
+        </div>
 
-        {!loading && !error && sortedEvents.length === 0 && (
-          <div className='explore-status'>
-            <p style={{ marginBottom: 12 }}>No published events match your current filters.</p>
-            <button type='button' className='explore-btn-secondary' onClick={handleReset}>
-              Clear All Filters
+        <div className='flex items-center gap-2.5'>
+          <select
+            aria-label='Sort events'
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className='rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm text-text focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
+          >
+            <option value='dateAsc'>Date: Soonest</option>
+            <option value='dateDesc'>Date: Latest</option>
+            <option value='feeAsc'>Fee: Low to High</option>
+            <option value='feeDesc'>Fee: High to Low</option>
+          </select>
+
+          <div
+            className='inline-flex rounded-lg border border-border-strong overflow-hidden'
+            role='group'
+            aria-label='View layout'
+          >
+            <button
+              type='button'
+              onClick={() => setViewMode('grid')}
+              title='Grid view'
+              aria-label='Grid view'
+              className={`p-2 transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-primary text-white'
+                  : 'bg-surface text-text-muted hover:text-primary'
+              }`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type='button'
+              onClick={() => setViewMode('list')}
+              title='List view'
+              aria-label='List view'
+              className={`p-2 transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-primary text-white'
+                  : 'bg-surface text-text-muted hover:text-primary'
+              }`}
+            >
+              <List size={16} />
             </button>
           </div>
-        )}
+        </div>
+      </div>
 
-        {!loading && paginatedEvents.length > 0 && (
-          <>
-            <div className={viewMode === 'grid' ? 'explore-grid' : 'explore-list'}>
-              {paginatedEvents.map((ev) => (
-                <article key={ev._id} className='explore-card'>
-                  <div>
-                    <div className='explore-badges'>
-                      <span className='explore-badge'>{ev.category || 'General'}</span>
-                      <span className={`explore-badge ${ev.isPaid ? 'paid' : 'free'}`}>
+      {/* Loading / Error / Empty States */}
+      {loading && (
+        <div className='rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-muted'>
+          Loading published events...
+        </div>
+      )}
+
+      {error && (
+        <div
+          role='alert'
+          className='flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+        >
+          <AlertCircle size={17} className='shrink-0 mt-0.5' />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {!loading && !error && sortedEvents.length === 0 && (
+        <div className='rounded-2xl border border-border bg-surface p-10 text-center space-y-3'>
+          <p className='text-sm text-text-muted'>
+            No published events match your current filters.
+          </p>
+          <button
+            type='button'
+            onClick={handleReset}
+            className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+          >
+            <RotateCcw size={15} />
+            <span>Clear All Filters</span>
+          </button>
+        </div>
+      )}
+
+      {/* Event Cards */}
+      {!loading && paginatedEvents.length > 0 && (
+        <>
+          <div
+            className={
+              viewMode === 'grid'
+                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+                : 'flex flex-col gap-4'
+            }
+          >
+            {paginatedEvents.map((ev) => (
+              <article
+                key={ev._id}
+                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-primary/50 hover:shadow-sm transition-all flex ${
+                  viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
+                }`}
+              >
+                {/* Event Banner / Visual Placeholder */}
+                <Link
+                  to={`/events/${ev._id}`}
+                  className={`block shrink-0 bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] relative overflow-hidden ${
+                    viewMode === 'list' ? 'h-40 sm:h-auto sm:w-56' : 'h-36 w-full'
+                  }`}
+                >
+                  {ev.banner ? (
+                    <img
+                      src={ev.banner}
+                      alt={ev.title}
+                      className='w-full h-full object-cover'
+                    />
+                  ) : (
+                    <div className='w-full h-full flex flex-col justify-between p-4 text-white'>
+                      <span className='inline-flex items-center gap-1 self-start rounded-full bg-white/15 border border-white/20 px-2.5 py-0.5 text-[11px] font-semibold'>
+                        <Sparkles size={11} />
+                        <span>{ev.category || 'Campus Event'}</span>
+                      </span>
+                      <div className='flex items-center justify-between text-xs text-purple-100/85'>
+                        <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
+                        <Calendar size={16} className='text-purple-200' />
+                      </div>
+                    </div>
+                  )}
+                </Link>
+
+                {/* Card Body */}
+                <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
+                  <div className='space-y-2.5'>
+                    <div className='flex flex-wrap items-center gap-2'>
+                      <span className='inline-block rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
+                        {ev.category || 'General'}
+                      </span>
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          ev.isPaid
+                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
                         {ev.isPaid ? `₹${ev.fee}` : 'Free'}
                       </span>
-                      <span className='explore-badge neutral'>
+                      <span className='inline-block rounded-full bg-surface-muted border border-border px-2.5 py-0.5 text-xs font-medium text-text-muted capitalize'>
                         {ev.participationType || 'individual'}
                       </span>
                     </div>
 
-                    <h3>
-                      <Link to={`/events/${ev._id}`}>{ev.title}</Link>
-                    </h3>
+                    <h2 className='text-lg font-bold text-text'>
+                      <Link
+                        to={`/events/${ev._id}`}
+                        className='hover:text-primary transition-colors'
+                      >
+                        {ev.title}
+                      </Link>
+                    </h2>
 
-                    {ev.description && <p className='explore-desc'>{ev.description}</p>}
+                    {ev.description && (
+                      <p className='text-sm text-text-muted line-clamp-2'>{ev.description}</p>
+                    )}
 
-                    <div className='explore-meta'>
-                      <div className='explore-meta-item'>
-                        <Calendar size={15} />
+                    <div className='space-y-1.5 text-sm text-text-muted pt-1'>
+                      <div className='flex items-center gap-2'>
+                        <Calendar size={14} className='shrink-0 text-primary' />
                         <span>
                           {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
                           {ev.time ? ` • ${ev.time}` : ''}
                         </span>
                       </div>
 
-                      <div className='explore-meta-item'>
-                        <MapPin size={15} />
+                      <div className='flex items-center gap-2'>
+                        <MapPin size={14} className='shrink-0 text-primary' />
                         <span>{ev.venue}</span>
                       </div>
 
                       {ev.college && (
-                        <div className='explore-meta-item'>
-                          <Building2 size={15} />
-                          <Link to={`/colleges/${ev.college._id}`}>{ev.college.name}</Link>
+                        <div className='flex items-center gap-2'>
+                          <Building2 size={14} className='shrink-0 text-primary' />
+                          <Link
+                            to={`/colleges/${ev.college._id}`}
+                            className='font-medium text-primary hover:underline truncate'
+                          >
+                            {ev.college.name}
+                          </Link>
                         </div>
                       )}
 
                       {ev.maxParticipants && (
-                        <div className='explore-meta-item'>
-                          <Users size={15} />
+                        <div className='flex items-center gap-2'>
+                          <Users size={14} className='shrink-0 text-primary' />
                           <span>
                             {ev.reservedParticipants || 0} / {ev.maxParticipants} seats filled
                           </span>
@@ -388,53 +591,51 @@ export default function ExploreEvents() {
                     </div>
                   </div>
 
-                  <div className='explore-card-footer'>
-                    <Link to={`/events/${ev._id}`} className='explore-details-link'>
-                      View Details <ArrowRight size={15} />
+                  <div className='pt-3 border-t border-border flex justify-end'>
+                    <Link
+                      to={`/events/${ev._id}`}
+                      className='inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-dark transition-colors'
+                    >
+                      <span>View Details</span>
+                      <ArrowRight size={14} />
                     </Link>
                   </div>
-                </article>
-              ))}
-            </div>
-
-            {totalPages > 1 && (
-              <div className='explore-pagination'>
-                <button
-                  type='button'
-                  className='explore-btn-secondary'
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </button>
-                <span>
-                  Page {page} of {totalPages}
-                </span>
-                <button
-                  type='button'
-                  className='explore-btn-secondary'
-                  disabled={page === totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </main>
-
-      <footer className='explore-footer'>
-        <div className='explore-footer-inner'>
-          <span>EVENTO — College Event Discovery &amp; Management</span>
-          <div className='explore-footer-links'>
-            <Link to='/'>Home</Link>
-            <Link to='/explore'>Explore</Link>
-            <Link to='/register-college'>Register College</Link>
-            <Link to='/login'>Login</Link>
+                </div>
+              </article>
+            ))}
           </div>
-        </div>
-      </footer>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className='flex items-center justify-center gap-3 pt-2'>
+              <button
+                type='button'
+                disabled={page === 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+              >
+                <ChevronLeft size={16} />
+                <span>Previous</span>
+              </button>
+
+              <span className='text-sm font-medium text-text-muted px-2'>
+                Page <span className='font-bold text-text'>{page}</span> of{' '}
+                <span className='font-bold text-text'>{totalPages}</span>
+              </span>
+
+              <button
+                type='button'
+                disabled={page === totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+              >
+                <span>Next</span>
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
