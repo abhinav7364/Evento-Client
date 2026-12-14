@@ -43,6 +43,7 @@ export default function ExploreEvents() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [sortBy, setSortBy] = useState('dateAsc');
   const [viewMode, setViewMode] = useState('grid');
   const [page, setPage] = useState(1);
@@ -80,7 +81,7 @@ export default function ExploreEvents() {
     fetchEvents(INITIAL_FILTERS);
     apiRequest('/colleges')
       .then((res) => setColleges(res.data || []))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleTextChange = (e) => {
@@ -173,13 +174,14 @@ export default function ExploreEvents() {
         </div>
       </section>
 
-      {/* Search & Filter Dock */}
+      {/* Search & Filter Section */}
       <form
         onSubmit={handleSearch}
         aria-label='Event filters'
         className='rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-xs space-y-4'
       >
-        <div className='flex flex-col md:flex-row gap-3'>
+        {/* Top Search Row */}
+        <div className='flex flex-col md:flex-row gap-2.5'>
           <div className='relative flex-1 min-w-0'>
             <Search
               size={17}
@@ -191,38 +193,54 @@ export default function ExploreEvents() {
               value={filters.search}
               placeholder='Search events by title...'
               onChange={handleTextChange}
-              className='w-full rounded-xl border border-border-strong bg-bg/50 pl-10 pr-4 py-2.5 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
+              className='w-full rounded-xl border border-border-strong bg-bg/60 pl-10 pr-4 py-2.5 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
             />
           </div>
 
-          <div className='flex flex-wrap items-center gap-2.5'>
+          <div className='flex flex-wrap items-center gap-2'>
             <button
               type='button'
-              onClick={() => setShowMoreFilters((prev) => !prev)}
-              className='inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              onClick={() => setShowMobileFilters((prev) => !prev)}
+              aria-expanded={showMobileFilters}
+              className='md:hidden inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
             >
               <SlidersHorizontal size={15} />
-              <span>More Filters</span>
+              <span>Filters</span>
               {activeChipList.length > 0 && (
                 <span className='inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold'>
                   {activeChipList.length}
                 </span>
+              )}
+              {showMobileFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            <button
+              type='button'
+              onClick={() => setShowMoreFilters((prev) => !prev)}
+              aria-expanded={showMoreFilters}
+              className='hidden md:inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+            >
+              <SlidersHorizontal size={15} />
+              <span>More Filters</span>
+              {(filters.category || filters.location) && (
+                <span className='inline-flex items-center justify-center w-2 h-2 rounded-full bg-primary' />
               )}
               {showMoreFilters ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
             </button>
 
             <button
               type='submit'
-              className='inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+              className='inline-flex items-center gap-1.5 justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
             >
-              Apply
+              <Search size={15} />
+              <span>Search</span>
             </button>
 
             {activeChipList.length > 0 && (
               <button
                 type='button'
                 onClick={handleReset}
-                className='inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                className='inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
               >
                 <RotateCcw size={15} />
                 <span>Reset</span>
@@ -231,141 +249,163 @@ export default function ExploreEvents() {
           </div>
         </div>
 
-        {/* Primary Filters */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
-          <div>
-            <label htmlFor='filter-college' className='block text-xs font-semibold text-text-muted mb-1'>
-              College
-            </label>
-            <select
-              id='filter-college'
-              name='college'
-              value={filters.college}
-              onChange={(e) => handleInstantFilter('college', e.target.value)}
-              className={CONTROL_CLASS}
-            >
-              <option value=''>All Colleges</option>
-              {colleges.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+        {/* Collapsible on Mobile, Always Horizontal on Desktop */}
+        <div className={`${showMobileFilters ? 'block' : 'hidden'} md:block space-y-4`}>
+          {/* Main Filters */}
+          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3'>
+            <div>
+              <label
+                htmlFor='filter-college'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                College
+              </label>
+              <select
+                id='filter-college'
+                name='college'
+                value={filters.college}
+                onChange={(e) => handleInstantFilter('college', e.target.value)}
+                className={CONTROL_CLASS}
+              >
+                <option value=''>All Colleges</option>
+                {colleges.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor='filter-date' className='block text-xs font-semibold text-text-muted mb-1'>
+                Date
+              </label>
+              <input
+                id='filter-date'
+                type='date'
+                name='date'
+                value={filters.date}
+                onChange={(e) => handleInstantFilter('date', e.target.value)}
+                className={CONTROL_CLASS}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor='filter-participation'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                Participation Type
+              </label>
+              <select
+                id='filter-participation'
+                name='participationType'
+                value={filters.participationType}
+                onChange={(e) => handleInstantFilter('participationType', e.target.value)}
+                className={CONTROL_CLASS}
+              >
+                <option value=''>All Types</option>
+                <option value='individual'>Individual</option>
+                <option value='team'>Team</option>
+                <option value='both'>Both</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor='filter-pricing'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                Pricing
+              </label>
+              <select
+                id='filter-pricing'
+                name='isPaid'
+                value={filters.isPaid}
+                onChange={(e) => handleInstantFilter('isPaid', e.target.value)}
+                className={CONTROL_CLASS}
+              >
+                <option value=''>All Pricing</option>
+                <option value='false'>Free</option>
+                <option value='true'>Paid</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor='filter-participation'
-              className='block text-xs font-semibold text-text-muted mb-1'
+          {/* Mobile More Filters Toggle */}
+          <div className='md:hidden'>
+            <button
+              type='button'
+              onClick={() => setShowMoreFilters((prev) => !prev)}
+              aria-expanded={showMoreFilters}
+              className='inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark'
             >
-              Participation Type
-            </label>
-            <select
-              id='filter-participation'
-              name='participationType'
-              value={filters.participationType}
-              onChange={(e) => handleInstantFilter('participationType', e.target.value)}
-              className={CONTROL_CLASS}
-            >
-              <option value=''>All Types</option>
-              <option value='individual'>Individual</option>
-              <option value='team'>Team</option>
-              <option value='both'>Both</option>
-            </select>
+              <span>{showMoreFilters ? 'Hide extra filters' : 'More filters (Category & Venue)'}</span>
+              {showMoreFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
           </div>
 
-          <div>
-            <label htmlFor='filter-pricing' className='block text-xs font-semibold text-text-muted mb-1'>
-              Pricing
-            </label>
-            <select
-              id='filter-pricing'
-              name='isPaid'
-              value={filters.isPaid}
-              onChange={(e) => handleInstantFilter('isPaid', e.target.value)}
-              className={CONTROL_CLASS}
-            >
-              <option value=''>All Pricing</option>
-              <option value='false'>Free</option>
-              <option value='true'>Paid</option>
-            </select>
-          </div>
+          {/* Expandable Additional Filters */}
+          {showMoreFilters && (
+            <div className='pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end'>
+              <div>
+                <label
+                  htmlFor='filter-category'
+                  className='block text-xs font-semibold text-text-muted mb-1'
+                >
+                  Category
+                </label>
+                <input
+                  id='filter-category'
+                  type='text'
+                  name='category'
+                  value={filters.category}
+                  placeholder='e.g. Tech, Cultural'
+                  onChange={handleTextChange}
+                  className={CONTROL_CLASS}
+                />
+              </div>
 
-          <div>
-            <label htmlFor='filter-date' className='block text-xs font-semibold text-text-muted mb-1'>
-              Date
-            </label>
-            <input
-              id='filter-date'
-              type='date'
-              name='date'
-              value={filters.date}
-              onChange={(e) => handleInstantFilter('date', e.target.value)}
-              className={CONTROL_CLASS}
-            />
-          </div>
+              <div>
+                <label
+                  htmlFor='filter-location'
+                  className='block text-xs font-semibold text-text-muted mb-1'
+                >
+                  Location / Venue
+                </label>
+                <input
+                  id='filter-location'
+                  type='text'
+                  name='location'
+                  value={filters.location}
+                  placeholder='e.g. Main Hall'
+                  onChange={handleTextChange}
+                  className={CONTROL_CLASS}
+                />
+              </div>
+
+              <div className='flex gap-2'>
+                <button
+                  type='submit'
+                  className='inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+                >
+                  Apply Filters
+                </button>
+                <button
+                  type='button'
+                  onClick={handleReset}
+                  className='inline-flex items-center justify-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Expandable Additional Filters */}
-        {showMoreFilters && (
-          <div className='pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end'>
-            <div>
-              <label
-                htmlFor='filter-category'
-                className='block text-xs font-semibold text-text-muted mb-1'
-              >
-                Category
-              </label>
-              <input
-                id='filter-category'
-                type='text'
-                name='category'
-                value={filters.category}
-                placeholder='e.g. Tech, Cultural'
-                onChange={handleTextChange}
-                className={CONTROL_CLASS}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor='filter-location'
-                className='block text-xs font-semibold text-text-muted mb-1'
-              >
-                Location / Venue
-              </label>
-              <input
-                id='filter-location'
-                type='text'
-                name='location'
-                value={filters.location}
-                placeholder='e.g. Main Hall'
-                onChange={handleTextChange}
-                className={CONTROL_CLASS}
-              />
-            </div>
-
-            <div className='flex gap-2'>
-              <button
-                type='submit'
-                className='inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
-              >
-                Apply Filters
-              </button>
-              <button
-                type='button'
-                onClick={handleReset}
-                className='inline-flex items-center justify-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Active Filter Chips */}
         {activeChipList.length > 0 && (
-          <div className='pt-2 border-t border-border flex flex-wrap items-center gap-2'>
+          <div className='pt-3 border-t border-border flex flex-wrap items-center gap-2'>
             <span className='text-xs font-semibold text-text-muted'>Active filters:</span>
             {activeChipList.map((chip) => (
               <span
@@ -418,11 +458,10 @@ export default function ExploreEvents() {
               onClick={() => setViewMode('grid')}
               title='Grid view'
               aria-label='Grid view'
-              className={`p-2 transition-colors ${
-                viewMode === 'grid'
+              className={`p-2 transition-colors ${viewMode === 'grid'
                   ? 'bg-primary text-white'
                   : 'bg-surface text-text-muted hover:text-primary'
-              }`}
+                }`}
             >
               <LayoutGrid size={16} />
             </button>
@@ -431,11 +470,10 @@ export default function ExploreEvents() {
               onClick={() => setViewMode('list')}
               title='List view'
               aria-label='List view'
-              className={`p-2 transition-colors ${
-                viewMode === 'list'
+              className={`p-2 transition-colors ${viewMode === 'list'
                   ? 'bg-primary text-white'
                   : 'bg-surface text-text-muted hover:text-primary'
-              }`}
+                }`}
             >
               <List size={16} />
             </button>
@@ -489,16 +527,14 @@ export default function ExploreEvents() {
             {paginatedEvents.map((ev) => (
               <article
                 key={ev._id}
-                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-primary/50 hover:shadow-sm transition-all flex ${
-                  viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
-                }`}
+                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-primary/50 hover:shadow-sm transition-all flex ${viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
+                  }`}
               >
                 {/* Event Banner / Visual Placeholder */}
                 <Link
                   to={`/events/${ev._id}`}
-                  className={`block shrink-0 bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] relative overflow-hidden ${
-                    viewMode === 'list' ? 'h-40 sm:h-auto sm:w-56' : 'h-36 w-full'
-                  }`}
+                  className={`block shrink-0 bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] relative overflow-hidden ${viewMode === 'list' ? 'h-40 sm:h-auto sm:w-56' : 'h-36 w-full'
+                    }`}
                 >
                   {ev.banner ? (
                     <img
@@ -528,11 +564,10 @@ export default function ExploreEvents() {
                         {ev.category || 'General'}
                       </span>
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          ev.isPaid
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${ev.isPaid
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}
+                          }`}
                       >
                         {ev.isPaid ? `₹${ev.fee}` : 'Free'}
                       </span>
