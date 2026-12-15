@@ -43,7 +43,9 @@ export default function CollegeProfile() {
     );
   }
 
-  if (!profile) {
+  const college = profile?.college;
+
+  if (!college || typeof college !== 'object') {
     return (
       <div className='rounded-2xl border border-border bg-surface p-10 text-center space-y-4'>
         <AlertCircle size={28} className='text-red-600 mx-auto' />
@@ -58,7 +60,10 @@ export default function CollegeProfile() {
     );
   }
 
-  const { college, fests = [], events = [] } = profile;
+  const { fests = [], events = [] } = profile;
+  const isVerifiedCollege = Boolean(
+    college.isVerified === true || college.verified === true || college.status === 'verified'
+  );
 
   return (
     <div className='space-y-8'>
@@ -109,16 +114,20 @@ export default function CollegeProfile() {
               </div>
 
               <div className='space-y-1.5 pt-1'>
-                <div className='flex flex-wrap items-center gap-2'>
-                  <span className='inline-flex items-center gap-1 rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
-                    Verified Institution
-                  </span>
-                  {college.collegeId && (
-                    <span className='inline-block rounded-full bg-surface-muted border border-border px-2.5 py-0.5 text-xs font-medium text-text-muted'>
-                      ID: {college.collegeId}
-                    </span>
-                  )}
-                </div>
+                {(isVerifiedCollege || college.collegeId) && (
+                  <div className='flex flex-wrap items-center gap-2'>
+                    {isVerifiedCollege && (
+                      <span className='inline-flex items-center gap-1 rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
+                        Verified Institution
+                      </span>
+                    )}
+                    {college.collegeId && (
+                      <span className='inline-block rounded-full bg-surface-muted border border-border px-2.5 py-0.5 text-xs font-medium text-text-muted'>
+                        ID: {college.collegeId}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>
                   {college.name}
                 </h1>

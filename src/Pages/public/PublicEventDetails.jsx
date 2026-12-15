@@ -24,11 +24,13 @@ export default function PublicEventDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [regMessage, setRegMessage] = useState('');
+  const [submittingIndividual, setSubmittingIndividual] = useState(false);
 
   // Team registration state
   const [teamName, setTeamName] = useState('');
   const [intendedSize, setIntendedSize] = useState(2);
   const [memberEmails, setMemberEmails] = useState('');
+  const [pendingTeam, setPendingTeam] = useState(null);
   const [createdTeamId, setCreatedTeamId] = useState('');
   const [submittingTeam, setSubmittingTeam] = useState(false);
 
@@ -52,8 +54,10 @@ export default function PublicEventDetails() {
   }, [id]);
 
   const handleIndividualRegister = async () => {
+    if (submittingIndividual) return;
     setError('');
     setRegMessage('');
+    setSubmittingIndividual(true);
     try {
       const res = await apiRequest('/registrations', {
         method: 'POST',
@@ -62,7 +66,26 @@ export default function PublicEventDetails() {
       setRegMessage(res.message || 'Registered successfully');
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSubmittingIndividual(false);
     }
+  };
+
+  const registerTeamById = async (teamId) => {
+    const regRes = await apiRequest('/registrations', {
+      method: 'POST',
+      body: JSON.stringify({
+        eventId: id,
+        registrationType: 'team',
+        teamId,
+      }),
+    });
+
+    setPendingTeam(null);
+    setCreatedTeamId(teamId);
+    setRegMessage(regRes.message || 'Team created and registered successfully');
+    setTeamName('');
+    setMemberEmails('');
   };
 
   const handleTeamRegister = async (e) => {
@@ -92,19 +115,23 @@ export default function PublicEventDetails() {
         throw new Error('Team creation did not return a team ID');
       }
 
-      const regRes = await apiRequest('/registrations', {
-        method: 'POST',
-        body: JSON.stringify({
-          eventId: id,
-          registrationType: 'team',
-          teamId,
-        }),
-      });
+      // Save created team immediately so if registration fails, the user can retry without duplicating the team
+      setPendingTeam({ id: teamId, name: teamRes.data?.name || teamName });
+      await registerTeamById(teamId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmittingTeam(false);
+    }
+  };
 
-      setCreatedTeamId(teamId);
-      setRegMessage(regRes.message || 'Team created and registered successfully');
-      setTeamName('');
-      setMemberEmails('');
+  const handleRetryTeamRegistration = async () => {
+    if (!pendingTeam?.id || submittingTeam) return;
+    setError('');
+    setRegMessage('');
+    setSubmittingTeam(true);
+    try {
+      await registerTeamById(pendingTeam.id);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -399,20 +426,72 @@ export default function PublicEventDetails() {
             </div>
           )}
 
-          {isStudent ? (
+          {event.isPaid ? (
+            <div className='rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 space-y-1.5'>
+              <div className='font-semibold'>Paid Event Registration Unavailable</div>
+              <p className='text-xs leading-relaxed'>
+                This event requires a fee of INR {event.fee}. Online payment checkout is currently
+                unavailable on the frontend.
+              </p>
+            </div>
+          ) : isStudent ? (
             <div className='space-y-5'>
               {allowsIndividual && (
                 <button
                   type='button'
+                  disabled={submittingIndividual || submittingTeam}
                   onClick={handleIndividualRegister}
-                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
                 >
-                  <span>Register Individually</span>
-                  <ArrowRight size={16} />
+                  <span>{submittingIndividual ? 'Registering...' : 'Register Individually'}</span>
+                  {!submittingIndividual && <ArrowRight size={16} />}
                 </button>
               )}
 
-              {allowsTeam && (
+              {allowsTeam && pendingTeam && (
+                <div
+                  className={`space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 ${
+                    allowsIndividual ? 'mt-5' : ''
+                  }`}
+                >
+                  <div className='font-semibold'>
+                    Team &ldquo;{pendingTeam.name}&rdquo; was created, but registration did not
+                    complete.
+                  </div>
+                  <p className='text-xs text-amber-800'>
+                    Retry registering this existing team below instead of creating a duplicate team.
+                  </p>
+                  <div className='flex flex-col gap-2 pt-1'>
+                    <button
+                      type='button'
+                      disabled={submittingTeam}
+                      onClick={handleRetryTeamRegistration}
+                      className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors'
+                    >
+                      <span>
+                        {submittingTeam ? 'Retrying Registration...' : 'Retry Team Registration'}
+                      </span>
+                    </button>
+                    <div className='flex items-center justify-between gap-2 text-xs font-semibold'>
+                      <Link
+                        to={`/student/teams/${pendingTeam.id}`}
+                        className='text-primary hover:underline'
+                      >
+                        Manage Team
+                      </Link>
+                      <button
+                        type='button'
+                        onClick={() => setPendingTeam(null)}
+                        className='text-text-muted hover:text-text'
+                      >
+                        Create Different Team
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {allowsTeam && !pendingTeam && (
                 <form
                   onSubmit={handleTeamRegister}
                   className={`space-y-4 ${allowsIndividual ? 'pt-5 border-t border-border' : ''}`}
