@@ -320,7 +320,11 @@ export default function ExploreEvents() {
 
         {/* Expandable Additional Filters (Category & Location/Venue) */}
         {showMoreFilters && (
-          <div className='pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end'>
+          <div
+            className={`pt-3 border-t border-border ${
+              showMobileFilters ? 'grid' : 'hidden'
+            } lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end`}
+          >
             <div>
               <label
                 htmlFor='filter-category'
