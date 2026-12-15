@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -50,7 +50,7 @@ export default function ExploreEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchEvents = async (activeFilters = INITIAL_FILTERS) => {
+  const fetchEvents = useCallback(async (activeFilters = INITIAL_FILTERS) => {
     setLoading(true);
     setError('');
     try {
@@ -75,23 +75,37 @@ export default function ExploreEvents() {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchEvents(INITIAL_FILTERS);
-    apiRequest('/colleges')
-      .then((res) => setColleges(res.data || []))
-      .catch(() => {});
   }, []);
 
-  const handleTextChange = (e) => {
-    setFilters((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
+  useEffect(() => {
+    let active = true;
+    apiRequest('/events')
+      .then((data) => {
+        if (!active) return;
+        setEvents(data.events || []);
+        setAppliedFilters(INITIAL_FILTERS);
+        setPage(1);
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  const handleInstantFilter = (name, value) => {
-    const next = { ...filters, [name]: value };
-    setFilters(next);
-    fetchEvents(next);
+    apiRequest('/colleges')
+      .then((res) => {
+        if (active) setColleges(res.data || []);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleFilterChange = (e) => {
+    setFilters((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSearch = (e) => {
@@ -174,7 +188,7 @@ export default function ExploreEvents() {
         className='rounded-2xl border border-border bg-surface p-3 shadow-xs space-y-3'
       >
         <div className='flex flex-col lg:flex-row lg:items-center gap-2'>
-          {/* Search Input + Mobile Toggle */}
+          {/* Search Input + Mobile Search & Filters Toggle */}
           <div className='flex items-center gap-2 flex-1 min-w-0'>
             <div className='relative flex-1 min-w-0'>
               <Search
@@ -186,10 +200,17 @@ export default function ExploreEvents() {
                 name='search'
                 value={filters.search}
                 placeholder='Search events...'
-                onChange={handleTextChange}
+                onChange={handleFilterChange}
                 className='w-full h-10 rounded-lg border border-border-strong bg-bg/60 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
               />
             </div>
+
+            <button
+              type='submit'
+              className='lg:hidden inline-flex items-center justify-center h-10 rounded-lg bg-primary px-3.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs shrink-0'
+            >
+              Search
+            </button>
 
             <button
               type='button'
@@ -218,7 +239,7 @@ export default function ExploreEvents() {
               aria-label='College'
               name='college'
               value={filters.college}
-              onChange={(e) => handleInstantFilter('college', e.target.value)}
+              onChange={handleFilterChange}
               className={`${BAR_CONTROL_CLASS} lg:max-w-[165px]`}
             >
               <option value=''>College</option>
@@ -234,7 +255,7 @@ export default function ExploreEvents() {
               type='date'
               name='date'
               value={filters.date}
-              onChange={(e) => handleInstantFilter('date', e.target.value)}
+              onChange={handleFilterChange}
               className={BAR_CONTROL_CLASS}
             />
 
@@ -242,7 +263,7 @@ export default function ExploreEvents() {
               aria-label='Participation Type'
               name='participationType'
               value={filters.participationType}
-              onChange={(e) => handleInstantFilter('participationType', e.target.value)}
+              onChange={handleFilterChange}
               className={BAR_CONTROL_CLASS}
             >
               <option value=''>Type</option>
@@ -255,7 +276,7 @@ export default function ExploreEvents() {
               aria-label='Pricing'
               name='isPaid'
               value={filters.isPaid}
-              onChange={(e) => handleInstantFilter('isPaid', e.target.value)}
+              onChange={handleFilterChange}
               className={BAR_CONTROL_CLASS}
             >
               <option value=''>Pricing</option>
@@ -279,7 +300,7 @@ export default function ExploreEvents() {
 
             <button
               type='submit'
-              className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs whitespace-nowrap'
+              className='hidden lg:inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs whitespace-nowrap'
             >
               <span>Search</span>
             </button>
@@ -313,7 +334,7 @@ export default function ExploreEvents() {
                 name='category'
                 value={filters.category}
                 placeholder='e.g. Tech, Cultural'
-                onChange={handleTextChange}
+                onChange={handleFilterChange}
                 className={`w-full ${BAR_CONTROL_CLASS}`}
               />
             </div>
@@ -331,7 +352,7 @@ export default function ExploreEvents() {
                 name='location'
                 value={filters.location}
                 placeholder='e.g. Main Hall'
-                onChange={handleTextChange}
+                onChange={handleFilterChange}
                 className={`w-full ${BAR_CONTROL_CLASS}`}
               />
             </div>
