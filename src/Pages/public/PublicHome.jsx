@@ -84,7 +84,7 @@ export default function PublicHome() {
   }, []);
 
   const spotlightEvents = events.slice(0, 3);
-  const featuredEvents = events.length > 3 ? events.slice(3, 9) : events;
+  const featuredEvents = events.slice(3, 9);
 
   return (
     <div className='space-y-16 sm:space-y-20 pb-6'>
@@ -119,12 +119,6 @@ export default function PublicHome() {
               <span>Explore Events</span>
               <ArrowRight size={16} />
             </Link>
-            <Link
-              to='/register-college'
-              className='inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-6 py-3.5 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
-            >
-              <span>Register Your College</span>
-            </Link>
           </div>
         </div>
 
@@ -132,87 +126,86 @@ export default function PublicHome() {
         <div className='relative z-10 mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6'>
           {spotlightEvents.length > 0
             ? spotlightEvents.map((ev, index) => (
-                <Link
-                  key={ev._id}
-                  to={`/events/${ev._id}`}
-                  className='group relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-white/40 shadow-md block'
-                >
-                  <img
-                    src={getEventImage(ev, index)}
-                    alt={ev.title}
-                    className='w-full h-full object-cover transition-transform duration-500 group-hover:scale-105'
-                  />
-                  <div
-                    aria-hidden='true'
-                    className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
-                  />
+              <Link
+                key={ev._id}
+                to={`/events/${ev._id}`}
+                className='group relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-white/40 shadow-md block'
+              >
+                <img
+                  src={getEventImage(ev, index)}
+                  alt={ev.title}
+                  className='w-full h-full object-cover transition-transform duration-500 group-hover:scale-105'
+                />
+                <div
+                  aria-hidden='true'
+                  className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
+                />
 
-                  <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
-                    <div className='flex items-center justify-between gap-2'>
-                      <span className='inline-flex items-center rounded-full bg-white/20 backdrop-blur-xs border border-white/25 px-3 py-1 text-xs font-semibold'>
-                        {ev.category || 'Campus Event'}
-                      </span>
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          ev.isPaid
-                            ? 'bg-amber-400 text-[#211A2D]'
-                            : 'bg-emerald-400 text-[#211A2D]'
-                        }`}
-                      >
-                        {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
-                      </span>
-                    </div>
-
-                    <div className='space-y-1.5'>
-                      <h2 className='text-xl font-bold text-white leading-snug line-clamp-2'>
-                        {ev.title}
-                      </h2>
-                      <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-purple-100/90'>
-                        <span className='inline-flex items-center gap-1'>
-                          <Calendar size={13} />
-                          {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
-                        </span>
-                        <span className='inline-flex items-center gap-1 truncate'>
-                          <MapPin size={13} />
-                          {ev.venue}
-                        </span>
-                      </div>
-                      {ev.college?.name && (
-                        <div className='text-xs font-medium text-purple-200 truncate'>
-                          {ev.college.name}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              ))
-            : DISCOVERY_SPOTLIGHTS.map((item) => (
-                <Link
-                  key={item.title}
-                  to={item.to}
-                  className='group relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-white/40 shadow-md block'
-                >
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className='w-full h-full object-cover transition-transform duration-500 group-hover:scale-105'
-                  />
-                  <div
-                    aria-hidden='true'
-                    className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
-                  />
-
-                  <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
-                    <span className='self-start inline-flex items-center rounded-full bg-white/20 backdrop-blur-xs border border-white/25 px-3 py-1 text-xs font-semibold'>
-                      {item.tag}
+                <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
+                  <div className='flex items-center justify-between gap-2'>
+                    <span className='inline-flex items-center rounded-full bg-white/20 backdrop-blur-xs border border-white/25 px-3 py-1 text-xs font-semibold'>
+                      {ev.category || 'Campus Event'}
                     </span>
-                    <div className='space-y-1'>
-                      <h2 className='text-xl font-bold text-white leading-snug'>{item.title}</h2>
-                      <p className='text-xs text-purple-100/90 leading-relaxed'>{item.subtitle}</p>
-                    </div>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${ev.isPaid
+                          ? 'bg-amber-400 text-[#211A2D]'
+                          : 'bg-emerald-400 text-[#211A2D]'
+                        }`}
+                    >
+                      {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
+                    </span>
                   </div>
-                </Link>
-              ))}
+
+                  <div className='space-y-1.5'>
+                    <h2 className='text-xl font-bold text-white leading-snug line-clamp-2'>
+                      {ev.title}
+                    </h2>
+                    <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-purple-100/90'>
+                      <span className='inline-flex items-center gap-1'>
+                        <Calendar size={13} />
+                        {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
+                      </span>
+                      <span className='inline-flex items-center gap-1 truncate'>
+                        <MapPin size={13} />
+                        {ev.venue}
+                      </span>
+                    </div>
+                    {ev.college?.name && (
+                      <div className='text-xs font-medium text-purple-200 truncate'>
+                        {ev.college.name}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))
+            : DISCOVERY_SPOTLIGHTS.map((item) => (
+              <Link
+                key={item.title}
+                to={item.to}
+                className='group relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-white/40 shadow-md block'
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className='w-full h-full object-cover transition-transform duration-500 group-hover:scale-105'
+                />
+                <div
+                  aria-hidden='true'
+                  className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
+                />
+
+                <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
+                  <span className='self-start inline-flex items-center rounded-full bg-white/20 backdrop-blur-xs border border-white/25 px-3 py-1 text-xs font-semibold'>
+                    {item.tag}
+                  </span>
+                  <div className='space-y-1'>
+                    <h2 className='text-xl font-bold text-white leading-snug'>{item.title}</h2>
+                    <p className='text-xs text-purple-100/90 leading-relaxed'>{item.subtitle}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
         </div>
       </section>
 
@@ -341,11 +334,10 @@ export default function PublicHome() {
                         {ev.category || 'General'}
                       </span>
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          ev.isPaid
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${ev.isPaid
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}
+                          }`}
                       >
                         {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
                       </span>
@@ -461,28 +453,6 @@ export default function PublicHome() {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Final CTA */}
-      <section className='rounded-3xl bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] text-white p-8 sm:p-12 text-center shadow-md'>
-        <div className='max-w-2xl mx-auto space-y-4'>
-          <h2 className='text-2xl sm:text-3xl font-bold text-white tracking-tight'>
-            Host Your College Events on Evento
-          </h2>
-          <p className='text-sm sm:text-base text-purple-100/90 leading-relaxed'>
-            Verified colleges can publish fests, assign coordinators, and manage student
-            registrations from one unified platform.
-          </p>
-          <div className='pt-2'>
-            <Link
-              to='/register-college'
-              className='inline-flex items-center gap-2 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors shadow-xs'
-            >
-              <span>Register Your College</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
       </section>
     </div>
   );
