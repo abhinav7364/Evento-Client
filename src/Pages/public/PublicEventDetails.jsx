@@ -198,7 +198,7 @@ export default function PublicEventDetails() {
             />
           </div>
         ) : (
-          <div className='relative overflow-hidden bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] px-6 py-10 sm:px-10 sm:py-12 text-white'>
+          <div className='relative overflow-hidden bg-gradient-to-br from-text via-primary-dark to-primary px-6 py-10 sm:px-10 sm:py-12 text-white'>
             <div
               aria-hidden='true'
               className='pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-3xl'
@@ -361,7 +361,7 @@ export default function PublicEventDetails() {
               </div>
               <Link
                 to={`/colleges/${event.college._id}`}
-                className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-primary bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
               >
                 <span>View College Profile</span>
                 <ArrowRight size={15} />
@@ -441,7 +441,7 @@ export default function PublicEventDetails() {
                   type='button'
                   disabled={submittingIndividual || submittingTeam}
                   onClick={handleIndividualRegister}
-                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-4 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
                 >
                   <span>{submittingIndividual ? 'Registering...' : 'Register Individually'}</span>
                   {!submittingIndividual && <ArrowRight size={16} />}
@@ -560,7 +560,7 @@ export default function PublicEventDetails() {
                   <button
                     type='submit'
                     disabled={submittingTeam}
-                    className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+                    className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-4 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
                   >
                     <span>
                       {submittingTeam ? 'Creating Team & Registering...' : 'Create Team & Register'}

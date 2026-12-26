@@ -216,7 +216,7 @@ export default function ExploreEvents() {
               type='button'
               onClick={() => setShowMobileFilters((prev) => !prev)}
               aria-expanded={showMobileFilters}
-              className='lg:hidden inline-flex items-center gap-1.5 h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors shrink-0'
+              className='lg:hidden inline-flex items-center gap-1.5 h-10 rounded-lg border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors shrink-0'
             >
               <SlidersHorizontal size={15} />
               <span>Filters</span>
@@ -288,7 +288,7 @@ export default function ExploreEvents() {
               type='button'
               onClick={() => setShowMoreFilters((prev) => !prev)}
               aria-expanded={showMoreFilters}
-              className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors whitespace-nowrap'
+              className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary-bg px-3 text-sm font-semibold text-primary hover:bg-primary/15 transition-colors whitespace-nowrap'
             >
               <SlidersHorizontal size={14} />
               <span>More</span>
@@ -309,7 +309,7 @@ export default function ExploreEvents() {
               <button
                 type='button'
                 onClick={handleReset}
-                className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors whitespace-nowrap'
+                className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors whitespace-nowrap'
               >
                 <RotateCcw size={14} />
                 <span>Reset</span>
@@ -371,7 +371,7 @@ export default function ExploreEvents() {
               <button
                 type='button'
                 onClick={handleReset}
-                className='inline-flex items-center justify-center h-10 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                className='inline-flex items-center justify-center h-10 rounded-lg border border-primary bg-surface px-4 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
               >
                 Reset
               </button>
@@ -487,7 +487,7 @@ export default function ExploreEvents() {
           <button
             type='button'
             onClick={handleReset}
-            className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+            className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
           >
             <RotateCcw size={15} />
             <span>Clear All Filters</span>
@@ -515,7 +515,7 @@ export default function ExploreEvents() {
                 {/* Prominent Event Banner */}
                 <Link
                   to={`/events/${ev._id}`}
-                  className={`block shrink-0 bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] relative overflow-hidden ${
+                  className={`block shrink-0 bg-gradient-to-br from-text via-primary-dark to-primary relative overflow-hidden ${
                     viewMode === 'list' ? 'h-44 sm:h-auto sm:w-64' : 'h-44 w-full'
                   }`}
                 >
@@ -652,7 +652,7 @@ export default function ExploreEvents() {
                 type='button'
                 disabled={page === 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-3.5 py-2 text-sm font-semibold text-primary hover:bg-primary-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
               >
                 <ChevronLeft size={16} />
                 <span>Previous</span>
@@ -667,7 +667,7 @@ export default function ExploreEvents() {
                 type='button'
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-3.5 py-2 text-sm font-semibold text-primary hover:bg-primary-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
               >
                 <span>Next</span>
                 <ChevronRight size={16} />

@@ -84,7 +84,7 @@ export default function CollegeProfile() {
 
       {/* Large College Cover Section */}
       <section className='rounded-3xl border border-border bg-surface shadow-sm overflow-hidden'>
-        <div className='relative h-36 sm:h-48 bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] overflow-hidden'>
+        <div className='relative h-36 sm:h-48 bg-gradient-to-br from-text via-primary-dark to-primary overflow-hidden'>
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-3xl'
@@ -261,7 +261,7 @@ export default function CollegeProfile() {
               >
                 <Link
                   to={`/events/${ev._id}`}
-                  className='block h-36 w-full bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] relative overflow-hidden'
+                  className='block h-36 w-full bg-gradient-to-br from-text via-primary-dark to-primary relative overflow-hidden'
                 >
                   {ev.banner ? (
                     <img

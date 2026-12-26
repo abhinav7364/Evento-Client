@@ -61,7 +61,7 @@ export default function RegisterCollege() {
     <div className='max-w-6xl mx-auto py-2 sm:py-4'>
       <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'>
         {/* Left Info Panel */}
-        <aside className='lg:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#211A2D] via-[#49258C] to-[#7041C6] text-white p-6 sm:p-8 shadow-md space-y-6'>
+        <aside className='lg:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-text via-primary-dark to-primary text-white p-6 sm:p-8 shadow-xs space-y-6'>
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl'
@@ -259,7 +259,7 @@ export default function RegisterCollege() {
             <button
               type='submit'
               disabled={loading}
-              className='w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm'
+              className='w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-5 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
             >
               {loading ? (
                 <>

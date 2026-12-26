@@ -89,7 +89,7 @@ export default function PublicHome() {
   return (
     <div className='space-y-16 sm:space-y-20 pb-6'>
       {/* Centered Hero + 3 Prominent Image-Based Cards */}
-      <section className='relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface via-[#F6F1FD] to-primary-bg/70 px-5 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 shadow-xs'>
+      <section className='relative overflow-hidden rounded-3xl border border-border bg-gradient-to-b from-surface via-surface-muted to-primary-bg px-5 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 shadow-xs'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-primary/12 blur-3xl'
@@ -114,7 +114,7 @@ export default function PublicHome() {
           <div className='flex flex-wrap items-center justify-center gap-3 pt-2'>
             <Link
               to='/events'
-              className='inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white hover:bg-primary-dark transition-all shadow-md shadow-primary/20'
+              className='inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-light px-7 py-3.5 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary transition-all shadow-xs'
             >
               <span>Explore Events</span>
               <ArrowRight size={16} />
@@ -138,7 +138,7 @@ export default function PublicHome() {
                 />
                 <div
                   aria-hidden='true'
-                  className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
+                  className='absolute inset-0 bg-gradient-to-t from-text/90 via-text/40 to-transparent'
                 />
 
                 <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
@@ -192,7 +192,7 @@ export default function PublicHome() {
                 />
                 <div
                   aria-hidden='true'
-                  className='absolute inset-0 bg-gradient-to-t from-[#160F24]/92 via-[#160F24]/40 to-transparent'
+                  className='absolute inset-0 bg-gradient-to-t from-text/90 via-text/40 to-transparent'
                 />
 
                 <div className='absolute inset-0 p-5 flex flex-col justify-between text-white'>
