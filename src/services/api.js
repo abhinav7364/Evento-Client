@@ -6,8 +6,10 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4400/api
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem('accesstoken');
 
+  const isFormData = options.body instanceof FormData;
+
   const headers = {
-    'Content-Type': 'application/json',
+    ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };

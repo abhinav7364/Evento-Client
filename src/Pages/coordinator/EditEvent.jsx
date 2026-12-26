@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ImagePlus } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
 import { apiRequest } from '../../services/api';
+
+const MAX_BANNER_BYTES = 5 * 1024 * 1024;
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15';
@@ -19,6 +21,8 @@ export default function EditEvent() {
     description: '',
     fee: 0,
   });
+  const [existingBanner, setExistingBanner] = useState('');
+  const [bannerFile, setBannerFile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -36,6 +40,7 @@ export default function EditEvent() {
           description: ev.description || '',
           fee: ev.fee ?? 0,
         });
+        setExistingBanner(ev.banner || '');
       } catch (err) {
         setError(err.message);
       } finally {
@@ -49,17 +54,51 @@ export default function EditEvent() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const handleBannerChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setBannerFile(null);
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      setError('Only image files are allowed for the event banner.');
+      setBannerFile(null);
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_BANNER_BYTES) {
+      setError('Banner image must be 5 MB or smaller.');
+      setBannerFile(null);
+      e.target.value = '';
+      return;
+    }
+
+    setError('');
+    setBannerFile(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSaving(true);
     try {
+      const payload = new FormData();
+      payload.append('title', formData.title);
+      payload.append('venue', formData.venue);
+      payload.append('date', formData.date);
+      payload.append('time', formData.time);
+      payload.append('description', formData.description);
+      payload.append('fee', String(Number(formData.fee) || 0));
+
+      if (bannerFile) {
+        payload.append('banner', bannerFile);
+      }
+
       await apiRequest(`/events/coordinator/events/${id}`, {
         method: 'PUT',
-        body: JSON.stringify({
-          ...formData,
-          fee: Number(formData.fee) || 0,
-        }),
+        body: payload,
       });
       navigate('/coordinator/events');
     } catch (err) {
@@ -176,6 +215,40 @@ export default function EditEvent() {
                   onChange={handleChange}
                   className={INPUT_CLASS}
                 />
+              </div>
+
+              <div className='sm:col-span-2'>
+                <label htmlFor='edit-banner' className='block text-sm font-medium text-text mb-1.5'>
+                  Event Banner (optional, image up to 5 MB)
+                </label>
+                {existingBanner && (
+                  <div className='mb-3 rounded-xl border border-border overflow-hidden bg-bg/50'>
+                    <img
+                      src={existingBanner}
+                      alt={formData.title || 'Current event banner'}
+                      className='w-full h-40 object-cover'
+                    />
+                  </div>
+                )}
+                <div className='rounded-lg border border-dashed border-border-strong bg-bg/50 p-3.5 space-y-2'>
+                  <div className='flex items-center gap-2 text-xs text-text-muted'>
+                    <ImagePlus size={16} className='text-primary shrink-0' />
+                    <span>
+                      {bannerFile
+                        ? `Selected: ${bannerFile.name}`
+                        : existingBanner
+                          ? 'Upload a new image to replace the current banner'
+                          : 'Choose an image file (PNG, JPG, WebP)'}
+                    </span>
+                  </div>
+                  <input
+                    id='edit-banner'
+                    type='file'
+                    accept='image/*'
+                    onChange={handleBannerChange}
+                    className='block w-full text-xs text-text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-primary-bg file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15'
+                  />
+                </div>
               </div>
 
               <div className='sm:col-span-2'>
