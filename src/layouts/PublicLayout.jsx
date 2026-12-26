@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Sparkles, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
@@ -10,20 +10,55 @@ const ROLE_DASHBOARD_ROUTES = {
   platformAdmin: '/platform-admin/dashboard',
 };
 
+function readAuthFromStorage() {
+  return {
+    token: localStorage.getItem('accesstoken'),
+    role: localStorage.getItem('role'),
+  };
+}
+
 export default function PublicLayout() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openMenuPath, setOpenMenuPath] = useState(null);
+  const [auth, setAuth] = useState(readAuthFromStorage);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const token = localStorage.getItem('accesstoken');
-  const role = localStorage.getItem('role');
+  const mobileMenuOpen = openMenuPath === location.pathname;
+
+  // Keep navbar auth state in sync across storage/tab changes and route transitions
+  useEffect(() => {
+    const syncAuth = () => {
+      setAuth(readAuthFromStorage());
+    };
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('focus', syncAuth);
+    return () => {
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('focus', syncAuth);
+    };
+  }, []);
+
+  // Close mobile menu when Escape is pressed
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setOpenMenuPath(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  const token = localStorage.getItem('accesstoken') ?? auth.token;
+  const role = localStorage.getItem('role') ?? auth.role;
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];
 
+  const isHomeActive = location.pathname === '/';
   const isEventsActive =
     location.pathname === '/events' ||
     location.pathname.startsWith('/events/') ||
     location.pathname === '/explore';
-
   const isCollegesActive =
     location.pathname === '/colleges' || location.pathname.startsWith('/colleges/');
 
@@ -34,6 +69,13 @@ export default function PublicLayout() {
         : 'text-text-muted hover:text-primary hover:bg-primary-bg/60'
     }`;
 
+  const footerLinkClass = (active) =>
+    `transition-colors ${
+      active ? 'text-primary font-semibold' : 'text-text-muted hover:text-primary'
+    }`;
+
+  const closeMobileMenu = () => setOpenMenuPath(null);
+
   const handleLogout = async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
@@ -43,7 +85,8 @@ export default function PublicLayout() {
       localStorage.removeItem('accesstoken');
       localStorage.removeItem('refreshtoken');
       localStorage.removeItem('role');
-      setMobileMenuOpen(false);
+      setAuth({ token: null, role: null });
+      setOpenMenuPath(null);
       navigate('/login');
     }
   };
@@ -58,7 +101,7 @@ export default function PublicLayout() {
             <Link
               to='/'
               className='inline-flex items-center gap-2.5 text-text font-bold text-lg tracking-tight hover:opacity-90 transition-opacity'
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMobileMenu}
             >
               <span className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-white shadow-xs'>
                 <Sparkles size={18} />
@@ -71,10 +114,18 @@ export default function PublicLayout() {
               <NavLink to='/' end className={({ isActive }) => navLinkClass(isActive)}>
                 Home
               </NavLink>
-              <Link to='/events' className={navLinkClass(isEventsActive)}>
+              <Link
+                to='/events'
+                aria-current={isEventsActive ? 'page' : undefined}
+                className={navLinkClass(isEventsActive)}
+              >
                 Explore Events
               </Link>
-              <Link to='/colleges' className={navLinkClass(isCollegesActive)}>
+              <Link
+                to='/colleges'
+                aria-current={isCollegesActive ? 'page' : undefined}
+                className={navLinkClass(isCollegesActive)}
+              >
                 Colleges
               </Link>
             </nav>
@@ -107,7 +158,7 @@ export default function PublicLayout() {
                   </Link>
                   <Link
                     to='/register'
-                    className='px-4 py-2 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-colors shadow-xs'
+                    className='px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-all shadow-sm shadow-primary/25'
                   >
                     Sign Up
                   </Link>
@@ -119,9 +170,14 @@ export default function PublicLayout() {
             <button
               type='button'
               className='md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-border text-text hover:bg-primary-bg hover:text-primary transition-colors'
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={() =>
+                setOpenMenuPath((prev) =>
+                  prev === location.pathname ? null : location.pathname
+                )
+              }
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
+              aria-controls='public-mobile-menu'
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -130,27 +186,32 @@ export default function PublicLayout() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className='md:hidden border-t border-border bg-surface px-4 py-4 space-y-3'>
+          <div
+            id='public-mobile-menu'
+            className='md:hidden border-t border-border bg-surface px-4 py-4 space-y-3'
+          >
             <nav className='flex flex-col gap-1' aria-label='Mobile navigation'>
               <NavLink
                 to='/'
                 end
                 className={({ isActive }) => navLinkClass(isActive)}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenu}
               >
                 Home
               </NavLink>
               <Link
                 to='/events'
+                aria-current={isEventsActive ? 'page' : undefined}
                 className={navLinkClass(isEventsActive)}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenu}
               >
                 Explore Events
               </Link>
               <Link
                 to='/colleges'
+                aria-current={isCollegesActive ? 'page' : undefined}
                 className={navLinkClass(isCollegesActive)}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenu}
               >
                 Colleges
               </Link>
@@ -162,7 +223,7 @@ export default function PublicLayout() {
                   <Link
                     to={dashboardRoute}
                     className='w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-primary-bg text-primary'
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={closeMobileMenu}
                   >
                     Dashboard
                   </Link>
@@ -179,14 +240,14 @@ export default function PublicLayout() {
                   <Link
                     to='/login'
                     className='w-full text-center px-4 py-2 rounded-lg text-sm font-semibold border border-border-strong text-text hover:border-primary hover:text-primary transition-colors'
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={closeMobileMenu}
                   >
                     Login
                   </Link>
                   <Link
                     to='/register'
-                    className='w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-colors'
-                    onClick={() => setMobileMenuOpen(false)}
+                    className='w-full text-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-all shadow-sm shadow-primary/20'
+                    onClick={closeMobileMenu}
                   >
                     Sign Up
                   </Link>
@@ -216,20 +277,32 @@ export default function PublicLayout() {
                 </span>
                 <span>Evento</span>
               </Link>
-              <p className='text-sm text-text-muted'>
-                Discover verified college fests, hackathons, workshops, and campus competitions
-                across institutions.
-              </p>
+              <p className='text-sm text-text-muted'>Discover. Connect. Celebrate.</p>
             </div>
 
-            <nav className='flex flex-wrap items-center gap-5 text-sm font-medium text-text-muted'>
-              <Link to='/' className='hover:text-primary transition-colors'>
+            <nav
+              className='flex flex-wrap items-center gap-5 text-sm font-medium'
+              aria-label='Footer navigation'
+            >
+              <Link
+                to='/'
+                aria-current={isHomeActive ? 'page' : undefined}
+                className={footerLinkClass(isHomeActive)}
+              >
                 Home
               </Link>
-              <Link to='/events' className='hover:text-primary transition-colors'>
+              <Link
+                to='/events'
+                aria-current={isEventsActive ? 'page' : undefined}
+                className={footerLinkClass(isEventsActive)}
+              >
                 Events
               </Link>
-              <Link to='/colleges' className='hover:text-primary transition-colors'>
+              <Link
+                to='/colleges'
+                aria-current={isCollegesActive ? 'page' : undefined}
+                className={footerLinkClass(isCollegesActive)}
+              >
                 Colleges
               </Link>
             </nav>
