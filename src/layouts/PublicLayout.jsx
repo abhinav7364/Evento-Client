@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Sparkles, X } from 'lucide-react';
+import { Menu, Sparkles, Star, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
@@ -62,17 +62,33 @@ export default function PublicLayout() {
   const isCollegesActive =
     location.pathname === '/colleges' || location.pathname.startsWith('/colleges/');
 
-  const navLinkClass = (active) =>
-    `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+  const navLinkClass = (active) => {
+    if (isHomeActive) {
+      return `px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors ${
+        active
+          ? 'bg-[#FFDF38] text-[#101010] border border-[#101010]'
+          : 'text-[#101010]/75 hover:text-[#101010] hover:bg-[#101010]/5'
+      }`;
+    }
+    return `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       active
         ? 'bg-primary-bg text-primary font-semibold'
         : 'text-text-muted hover:text-primary hover:bg-primary-bg/60'
     }`;
+  };
 
-  const footerLinkClass = (active) =>
-    `transition-colors ${
+  const footerLinkClass = (active) => {
+    if (isHomeActive) {
+      return `transition-colors ${
+        active
+          ? 'text-[#101010] font-bold underline decoration-[#27C77B] decoration-2 underline-offset-4'
+          : 'text-[#101010]/70 hover:text-[#101010]'
+      }`;
+    }
+    return `transition-colors ${
       active ? 'text-primary font-semibold' : 'text-text-muted hover:text-primary'
     }`;
+  };
 
   const closeMobileMenu = () => setOpenMenuPath(null);
 
@@ -92,20 +108,38 @@ export default function PublicLayout() {
   };
 
   return (
-    <div className='min-h-screen flex flex-col bg-bg text-text font-sans'>
+    <div
+      className={`min-h-screen flex flex-col font-sans ${
+        isHomeActive ? 'bg-[#F7F7F5] text-[#101010]' : 'bg-bg text-text'
+      }`}
+    >
       {/* Sticky Navbar */}
-      <header className='sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-border'>
+      <header
+        className={`sticky top-0 z-40 backdrop-blur border-b ${
+          isHomeActive
+            ? 'bg-[#FFFFFF]/95 border-[#101010]/15'
+            : 'bg-surface/95 border-border'
+        }`}
+      >
         <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
           <div className='h-16 flex items-center justify-between gap-4'>
             {/* Left: Brand */}
             <Link
               to='/'
-              className='inline-flex items-center gap-2.5 text-text font-bold text-lg tracking-tight hover:opacity-90 transition-opacity'
+              className={`inline-flex items-center gap-2.5 font-bold text-lg tracking-tight hover:opacity-90 transition-opacity ${
+                isHomeActive ? 'text-[#101010]' : 'text-text'
+              }`}
               onClick={closeMobileMenu}
             >
-              <span className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-white shadow-xs'>
-                <Sparkles size={18} />
-              </span>
+              {isHomeActive ? (
+                <span className='inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#101010] text-[#FFDF38] border border-[#101010]'>
+                  <Star size={18} className='fill-[#FFDF38] text-[#FFDF38]' />
+                </span>
+              ) : (
+                <span className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-white shadow-xs'>
+                  <Sparkles size={18} />
+                </span>
+              )}
               <span>Evento</span>
             </Link>
 
@@ -136,14 +170,22 @@ export default function PublicLayout() {
                 <>
                   <Link
                     to={dashboardRoute}
-                    className='px-4 py-2 rounded-lg text-sm font-semibold bg-primary-bg text-primary hover:bg-primary/15 transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-[#27C77B] text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#101010] transition-all'
+                        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-primary-bg text-primary hover:bg-primary/15 transition-colors'
+                    }
                   >
                     Dashboard
                   </Link>
                   <button
                     type='button'
                     onClick={handleLogout}
-                    className='px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-[#FFFFFF] border-2 border-[#101010] text-[#101010] hover:bg-[#F7F7F5] transition-colors'
+                        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    }
                   >
                     Logout
                   </button>
@@ -152,13 +194,21 @@ export default function PublicLayout() {
                 <>
                   <Link
                     to='/login'
-                    className='px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-[#FFFFFF] border-2 border-[#101010] text-[#101010] hover:bg-[#F7F7F5] transition-colors'
+                        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    }
                   >
                     Login
                   </Link>
                   <Link
                     to='/register'
-                    className='px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary-light text-white hover:from-primary-dark hover:to-primary transition-all shadow-xs'
+                    className={
+                      isHomeActive
+                        ? 'px-5 py-2 rounded-xl text-sm font-bold bg-[#27C77B] text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#101010] transition-all'
+                        : 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary-light text-white hover:from-primary-dark hover:to-primary transition-all shadow-xs'
+                    }
                   >
                     Sign Up
                   </Link>
@@ -169,7 +219,11 @@ export default function PublicLayout() {
             {/* Mobile Menu Toggle */}
             <button
               type='button'
-              className='md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-border text-text hover:bg-primary-bg hover:text-primary transition-colors'
+              className={`md:hidden inline-flex items-center justify-center p-2 rounded-lg border transition-colors ${
+                isHomeActive
+                  ? 'border-[#101010]/20 text-[#101010] hover:bg-[#FFDF38]/40'
+                  : 'border-border text-text hover:bg-primary-bg hover:text-primary'
+              }`}
               onClick={() =>
                 setOpenMenuPath((prev) =>
                   prev === location.pathname ? null : location.pathname
@@ -217,12 +271,20 @@ export default function PublicLayout() {
               </Link>
             </nav>
 
-            <div className='pt-3 border-t border-border flex flex-col gap-2'>
+            <div
+              className={`pt-3 border-t flex flex-col gap-2 ${
+                isHomeActive ? 'border-[#101010]/15' : 'border-border'
+              }`}
+            >
               {token && dashboardRoute ? (
                 <>
                   <Link
                     to={dashboardRoute}
-                    className='w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-primary-bg text-primary hover:bg-primary/15 transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'w-full text-center px-4 py-2.5 rounded-xl text-sm font-bold bg-[#27C77B] text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] transition-all'
+                        : 'w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-primary-bg text-primary hover:bg-primary/15 transition-colors'
+                    }
                     onClick={closeMobileMenu}
                   >
                     Dashboard
@@ -230,7 +292,11 @@ export default function PublicLayout() {
                   <button
                     type='button'
                     onClick={handleLogout}
-                    className='w-full px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'w-full px-4 py-2 rounded-xl text-sm font-semibold bg-[#FFFFFF] border-2 border-[#101010] text-[#101010] hover:bg-[#F7F7F5] transition-colors'
+                        : 'w-full px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    }
                   >
                     Logout
                   </button>
@@ -239,14 +305,22 @@ export default function PublicLayout() {
                 <>
                   <Link
                     to='/login'
-                    className='w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    className={
+                      isHomeActive
+                        ? 'w-full text-center px-4 py-2 rounded-xl text-sm font-semibold bg-[#FFFFFF] border-2 border-[#101010] text-[#101010] hover:bg-[#F7F7F5] transition-colors'
+                        : 'w-full text-center px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-primary text-primary hover:bg-primary-bg transition-colors'
+                    }
                     onClick={closeMobileMenu}
                   >
                     Login
                   </Link>
                   <Link
                     to='/register'
-                    className='w-full text-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary-light text-white hover:from-primary-dark hover:to-primary transition-all shadow-xs'
+                    className={
+                      isHomeActive
+                        ? 'w-full text-center px-5 py-2.5 rounded-xl text-sm font-bold bg-[#27C77B] text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] transition-all'
+                        : 'w-full text-center px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-primary-light text-white hover:from-primary-dark hover:to-primary transition-all shadow-xs'
+                    }
                     onClick={closeMobileMenu}
                   >
                     Sign Up
@@ -264,20 +338,36 @@ export default function PublicLayout() {
       </main>
 
       {/* Footer */}
-      <footer className='bg-surface border-t border-border mt-auto'>
+      <footer
+        className={`mt-auto border-t ${
+          isHomeActive
+            ? 'bg-[#FFFFFF] border-[#101010]/15'
+            : 'bg-surface border-border'
+        }`}
+      >
         <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
           <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-6'>
             <div className='max-w-md space-y-2'>
               <Link
                 to='/'
-                className='inline-flex items-center gap-2 text-text font-bold text-base tracking-tight'
+                className={`inline-flex items-center gap-2 font-bold text-base tracking-tight ${
+                  isHomeActive ? 'text-[#101010]' : 'text-text'
+                }`}
               >
-                <span className='inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary text-white'>
-                  <Sparkles size={14} />
-                </span>
+                {isHomeActive ? (
+                  <span className='inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#101010] text-[#FFDF38]'>
+                    <Star size={14} className='fill-[#FFDF38] text-[#FFDF38]' />
+                  </span>
+                ) : (
+                  <span className='inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary text-white'>
+                    <Sparkles size={14} />
+                  </span>
+                )}
                 <span>Evento</span>
               </Link>
-              <p className='text-sm text-text-muted'>Discover. Connect. Celebrate.</p>
+              <p className={`text-sm ${isHomeActive ? 'text-[#101010]/70' : 'text-text-muted'}`}>
+                {isHomeActive ? 'Connect. Celebrate. Belong.' : 'Discover. Connect. Celebrate.'}
+              </p>
             </div>
 
             <nav
@@ -308,7 +398,13 @@ export default function PublicLayout() {
             </nav>
           </div>
 
-          <div className='mt-6 pt-5 border-t border-border text-xs text-text-subtle flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2'>
+          <div
+            className={`mt-6 pt-5 border-t text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
+              isHomeActive
+                ? 'border-[#101010]/12 text-[#101010]/60'
+                : 'border-border text-text-subtle'
+            }`}
+          >
             <span>&copy; {new Date().getFullYear()} Evento. All rights reserved.</span>
             <span>College Event Management &amp; Discovery Platform</span>
           </div>
