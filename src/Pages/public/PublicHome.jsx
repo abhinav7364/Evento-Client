@@ -6,8 +6,7 @@ import {
   Building2,
   Calendar,
   MapPin,
-  Sparkles,
-  Users,
+  Star,
 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
 import heroCampusImg from '../../assets/hero-campus.jpg';
@@ -35,7 +34,7 @@ export default function PublicHome() {
   const [fests, setFests] = useState([]);
   const [events, setEvents] = useState([]);
   const [colleges, setColleges] = useState([]);
-  const [stats, setStats] = useState({ eventsCount: 0, collegesCount: 0 });
+  const [stats, setStats] = useState({ eventsCount: 0, collegesCount: 0, festsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -58,6 +57,7 @@ export default function PublicHome() {
         setStats({
           eventsCount: allEvents.length,
           collegesCount: allColleges.length,
+          festsCount: allFests.length,
         });
       } catch (err) {
         setError(err.message);
@@ -73,33 +73,60 @@ export default function PublicHome() {
     .filter((ev, idx, arr) => arr.findIndex((item) => item._id === ev._id) === idx)
     .slice(0, 6);
   const featuredEventImages = assignEventImages(featuredEvents);
-  const hasVerifiedStats = !loading && (stats.eventsCount > 0 || stats.collegesCount > 0);
+  const hasVerifiedStats =
+    !loading && (stats.eventsCount > 0 || stats.collegesCount > 0 || stats.festsCount > 0);
 
   return (
     <div className='space-y-16 sm:space-y-24 pb-12 text-[#101010]'>
       {/* Hero Section */}
-      <section className='relative overflow-hidden rounded-3xl bg-[#FFFFFF] border-2 border-[#101010] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[6px_6px_0px_#101010]'>
-        <div className='grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center'>
-          {/* Left Copy & CTA */}
-          <div className='lg:col-span-6 space-y-6 relative z-10'>
-            <span className='inline-flex items-center gap-2 rounded-full border border-[#101010] bg-[#F7F7F5] px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#101010]'>
-              <Sparkles size={14} />
-              <span>Campus Fests &amp; Events</span>
-            </span>
+      <section className='relative overflow-hidden rounded-3xl bg-[#F7F7F5] px-4 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16'>
+        {/* Subtle decorative background blobs */}
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -top-12 -left-16 w-48 h-48 rounded-full bg-[#27C77B]/15'
+        />
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -bottom-16 -right-12 w-72 h-56 sm:w-96 sm:h-72 rounded-[55%_45%_35%_65%/60%_40%_60%_40%] bg-[#27C77B]'
+        />
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute bottom-0 left-[38%] w-36 h-16 rounded-t-full bg-[#27C77B]/15'
+        />
 
-            <h1 className='text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-[#101010] tracking-tight leading-[1.08]'>
-              Discover College Events &amp; Fests
+        <div className='relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center'>
+          {/* Left Copy & CTA */}
+          <div className='lg:col-span-5 space-y-6'>
+            <h1 className='text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold text-[#101010] tracking-tight leading-[1.04]'>
+              <span className='block'>Discover.</span>
+              <span className='block'>Participate.</span>
+              <span className='relative inline-block text-[#27C77B]'>
+                {/* Yellow burst rays on left of "Belong." */}
+                <svg
+                  aria-hidden='true'
+                  viewBox='0 0 28 36'
+                  className='hidden sm:block absolute -left-7 top-1/2 -translate-y-1/2 w-5 h-7 text-[#FFDF38]'
+                  fill='none'
+                >
+                  <path
+                    d='M24 8L10 3M22 18H4M24 28L10 33'
+                    stroke='currentColor'
+                    strokeWidth='4'
+                    strokeLinecap='round'
+                  />
+                </svg>
+                Belong.
+              </span>
             </h1>
 
-            <p className='text-base sm:text-lg text-[#101010]/75 max-w-xl leading-relaxed'>
-              Explore verified college fests, hackathons, cultural nights, and campus competitions.
-              Register solo or team up with friends in minutes.
+            <p className='text-base sm:text-lg text-[#101010]/75 max-w-md leading-relaxed'>
+              Your one-stop platform for college events, fests and more.
             </p>
 
-            <div className='flex flex-wrap items-center gap-4 pt-1'>
+            <div className='pt-1'>
               <Link
                 to='/events'
-                className='group inline-flex items-center gap-2.5 rounded-xl bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:scale-[1.03] transition-transform duration-200'
+                className='group inline-flex items-center gap-2.5 rounded-full bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:scale-[1.03] transition-transform duration-200'
               >
                 <span>Explore Events</span>
                 <ArrowRight
@@ -110,27 +137,137 @@ export default function PublicHome() {
             </div>
           </div>
 
-          {/* Right Event Photograph + Organic Shapes + Floating Card */}
-          <div className='lg:col-span-6 relative flex items-center justify-center py-4'>
-            {/* Organic Green & Yellow Shapes */}
-            <div
-              aria-hidden='true'
-              className='absolute -top-4 right-4 sm:right-10 w-44 h-44 sm:w-56 sm:h-56 bg-[#FFDF38] rounded-[42%_58%_60%_40%/45%_45%_55%_55%] border-2 border-[#101010]'
-            />
-            <div
-              aria-hidden='true'
-              className='absolute -bottom-5 left-2 sm:left-8 w-48 h-40 sm:w-64 sm:h-48 bg-[#27C77B] rounded-[58%_42%_38%_62%/52%_60%_40%_48%] border-2 border-[#101010]'
-            />
+          {/* Right Decorative College Life Collage */}
+          <div
+            aria-hidden='true'
+            className='lg:col-span-7 relative select-none pointer-events-none'
+          >
+            <div className='relative mx-auto max-w-xl h-[300px] sm:h-[370px] lg:h-[400px]'>
+              {/* Yellow starburst behind top-left card */}
+              <svg
+                viewBox='0 0 140 80'
+                className='absolute top-1 left-[14%] sm:left-[18%] w-28 sm:w-36 h-auto text-[#FFDF38] z-0'
+                fill='currentColor'
+              >
+                <polygon points='10,75 0,25 30,45 48,5 70,38 98,8 110,48 140,30 125,75' />
+              </svg>
 
-            {/* Main Campus Hero Photo Frame */}
-            <div className='relative z-10 w-full max-w-lg'>
-              <div className='rounded-3xl overflow-hidden border-2 border-[#101010] bg-[#F7F7F5] shadow-[6px_6px_0px_#101010] aspect-[4/3]'>
+              {/* Playful Megaphone Doodle (top right) */}
+              <svg
+                viewBox='0 0 64 64'
+                className='absolute -top-2 right-2 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 z-30 -rotate-12'
+                fill='none'
+              >
+                <path
+                  d='M12 28L38 14V44L12 34V28Z'
+                  fill='#FFFFFF'
+                  stroke='#101010'
+                  strokeWidth='3'
+                  strokeLinejoin='round'
+                />
+                <path
+                  d='M20 36L24 49L30 47L26 38'
+                  fill='#FFDF38'
+                  stroke='#101010'
+                  strokeWidth='3'
+                  strokeLinejoin='round'
+                />
+                <path
+                  d='M45 20L54 15M47 29H57M45 38L54 43'
+                  stroke='#101010'
+                  strokeWidth='3'
+                  strokeLinecap='round'
+                />
+              </svg>
+
+              {/* Collage Photo 1: Cultural / Stage Crowd (left tilted) */}
+              <div className='absolute top-10 sm:top-12 left-0 sm:left-2 w-[48%] sm:w-[46%] aspect-[4/3] -rotate-6 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-10 bg-[#101010]'>
                 <img
-                  src={heroCampusImg}
-                  alt='Students enjoying a lively college fest and campus activity'
+                  src={eventCulturalImg}
+                  alt=''
                   className='w-full h-full object-cover'
                 />
               </div>
+
+              {/* Collage Photo 2: Achievement / Competition (top-right tilted) */}
+              <div className='absolute top-2 sm:top-3 right-[12%] sm:right-[15%] w-[40%] sm:w-[37%] aspect-[3/4] rotate-3 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-20 bg-[#101010]'>
+                <img
+                  src={eventCompetitionImg}
+                  alt=''
+                  className='w-full h-full object-cover'
+                />
+              </div>
+
+              {/* Collage Photo 3: Campus Activities & Collaboration (bottom-right overlapping) */}
+              <div className='absolute bottom-4 sm:bottom-5 right-0 sm:right-2 w-[50%] sm:w-[47%] aspect-[16/10] -rotate-2 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-xl z-30 bg-[#101010]'>
+                <img
+                  src={heroCampusImg}
+                  alt=''
+                  className='w-full h-full object-cover'
+                />
+              </div>
+
+              {/* Loop-de-loop doodle (bottom left) */}
+              <svg
+                viewBox='0 0 60 50'
+                className='absolute bottom-8 left-[4%] sm:left-[6%] w-10 h-10 text-[#101010] z-20'
+                fill='none'
+              >
+                <path
+                  d='M4 8C14 26 30 34 36 22C40 14 28 10 25 20C22 30 36 42 54 38'
+                  stroke='currentColor'
+                  strokeWidth='2.8'
+                  strokeLinecap='round'
+                />
+              </svg>
+
+              {/* Calendar doodle (bottom center-left) */}
+              <svg
+                viewBox='0 0 56 56'
+                className='absolute bottom-0 left-[30%] sm:left-[32%] w-11 h-11 sm:w-12 sm:h-12 z-30 rotate-6'
+                fill='none'
+              >
+                <rect
+                  x='6'
+                  y='12'
+                  width='44'
+                  height='38'
+                  rx='7'
+                  fill='#FFFFFF'
+                  stroke='#101010'
+                  strokeWidth='3'
+                />
+                <path
+                  d='M6 22H50'
+                  stroke='#101010'
+                  strokeWidth='3'
+                />
+                <path
+                  d='M18 7V15M38 7V15'
+                  stroke='#27C77B'
+                  strokeWidth='3.5'
+                  strokeLinecap='round'
+                />
+                <circle cx='18' cy='31' r='2.5' fill='#101010' />
+                <circle cx='28' cy='31' r='2.5' fill='#101010' />
+                <circle cx='38' cy='31' r='2.5' fill='#101010' />
+                <circle cx='18' cy='40' r='2.5' fill='#101010' />
+                <circle cx='28' cy='40' r='2.5' fill='#FFDF38' stroke='#101010' strokeWidth='1.5' />
+              </svg>
+
+              {/* Small burst lines (bottom right) */}
+              <svg
+                viewBox='0 0 32 36'
+                className='hidden sm:block absolute bottom-10 -right-3 w-6 h-7 text-[#101010] z-30'
+                fill='none'
+              >
+                <path
+                  d='M4 10L18 4M4 18H22M4 26L18 32'
+                  stroke='currentColor'
+                  strokeWidth='3'
+                  strokeLinecap='round'
+                />
+              </svg>
             </div>
           </div>
         </div>
@@ -139,29 +276,41 @@ export default function PublicHome() {
       {/* Verified Statistics Section (only shown when real backend counts exist) */}
       {hasVerifiedStats && (
         <section aria-label='Platform statistics'>
-          <div className='grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-3xl mx-auto'>
-            <div className='rounded-2xl bg-[#FFDF38]/20 border border-[#101010]/15 px-6 py-5 shadow-xs flex items-center justify-between gap-4'>
-              <div>
-                <p className='text-xs font-bold uppercase tracking-wider text-[#101010]/65'>
-                  Events Hosted
-                </p>
-                <p className='mt-1 text-3xl font-extrabold text-[#101010]'>{stats.eventsCount}</p>
-              </div>
-              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFDF38] border border-[#101010]/20'>
+          <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5'>
+            <div className='rounded-2xl bg-[#27C77B]/15 border border-[#101010]/10 px-5 py-4 flex items-center gap-4'>
+              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFFFFF] border border-[#101010]/15 shrink-0'>
                 <Calendar size={20} className='text-[#101010]' />
               </span>
+              <div>
+                <p className='text-2xl font-extrabold text-[#101010] leading-tight'>
+                  {stats.eventsCount}
+                </p>
+                <p className='text-xs font-semibold text-[#101010]/70'>Events</p>
+              </div>
             </div>
 
-            <div className='rounded-2xl bg-[#27C77B]/15 border border-[#101010]/15 px-6 py-5 shadow-xs flex items-center justify-between gap-4'>
-              <div>
-                <p className='text-xs font-bold uppercase tracking-wider text-[#101010]/65'>
-                  Colleges on Evento
-                </p>
-                <p className='mt-1 text-3xl font-extrabold text-[#101010]'>{stats.collegesCount}</p>
-              </div>
-              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#27C77B] border border-[#101010]/20'>
+            <div className='rounded-2xl bg-[#FFDF38]/25 border border-[#101010]/10 px-5 py-4 flex items-center gap-4'>
+              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFFFFF] border border-[#101010]/15 shrink-0'>
                 <Building2 size={20} className='text-[#101010]' />
               </span>
+              <div>
+                <p className='text-2xl font-extrabold text-[#101010] leading-tight'>
+                  {stats.collegesCount}
+                </p>
+                <p className='text-xs font-semibold text-[#101010]/70'>Colleges</p>
+              </div>
+            </div>
+
+            <div className='rounded-2xl bg-[#27C77B]/15 border border-[#101010]/10 px-5 py-4 flex items-center gap-4'>
+              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFFFFF] border border-[#101010]/15 shrink-0'>
+                <Star size={20} className='text-[#101010]' />
+              </span>
+              <div>
+                <p className='text-2xl font-extrabold text-[#101010] leading-tight'>
+                  {stats.festsCount}
+                </p>
+                <p className='text-xs font-semibold text-[#101010]/70'>Fests</p>
+              </div>
             </div>
           </div>
         </section>
@@ -184,7 +333,7 @@ export default function PublicHome() {
       )}
 
       {/* Upcoming Fests */}
-      <section className='space-y-6'>
+      <section id='upcoming-fests' className='space-y-6 scroll-mt-24'>
         <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2'>
           <div>
             <h2 className='text-2xl sm:text-3xl font-extrabold text-[#101010] tracking-tight'>
@@ -307,18 +456,18 @@ export default function PublicHome() {
               : 'No published events available right now.'}
           </div>
         ) : (
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'>
             {featuredEvents.map((ev, index) => {
               const eventImage = featuredEventImages[index];
 
               return (
                 <article
                   key={ev._id}
-                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col'
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3.5 shadow-xs flex items-stretch gap-4'
                 >
                   <Link
                     to={`/events/${ev._id}`}
-                    className='block h-52 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'
+                    className='block w-28 sm:w-32 min-h-[120px] shrink-0 overflow-hidden rounded-xl bg-[#F7F7F5]'
                   >
                     {eventImage ? (
                       <img
@@ -327,66 +476,42 @@ export default function PublicHome() {
                         className='w-full h-full object-cover hover:scale-105 transition-transform duration-300'
                       />
                     ) : (
-                      <div className='w-full h-full flex flex-col items-center justify-center gap-2 text-[#101010]/45'>
-                        <Calendar size={28} />
-                        <span className='text-xs font-semibold uppercase tracking-wider'>
-                          Campus Event
+                      <div className='w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#101010]/45 px-2 text-center'>
+                        <Calendar size={22} />
+                        <span className='text-[10px] font-semibold uppercase tracking-wider'>
+                          Event
                         </span>
                       </div>
                     )}
                   </Link>
 
-                <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
-                  <div className='space-y-3'>
-                    <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
-                        {ev.category || 'General'}
-                      </span>
-                      <span className='inline-block rounded-lg bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
-                        {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
-                      </span>
-                    </div>
+                  <div className='flex-1 min-w-0 py-0.5 flex flex-col justify-between gap-2.5'>
+                    <div className='space-y-1.5'>
+                      <h3 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
+                        <Link to={`/events/${ev._id}`} className='hover:underline'>
+                          {ev.title}
+                        </Link>
+                      </h3>
 
-                    <h3 className='text-lg font-bold text-[#101010] leading-snug'>
-                      <Link to={`/events/${ev._id}`} className='hover:underline'>
-                        {ev.title}
-                      </Link>
-                    </h3>
-
-                    <div className='space-y-1.5 text-sm text-[#101010]/75'>
-                      <div className='flex items-center gap-2'>
-                        <Calendar size={14} className='shrink-0 text-[#101010]/70' />
-                        <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
-                      </div>
-                      <div className='flex items-center gap-2'>
-                        <MapPin size={14} className='shrink-0 text-[#101010]/70' />
-                        <span className='truncate'>{ev.venue}</span>
-                      </div>
-                      <div className='flex items-center gap-2'>
-                        <Users size={14} className='shrink-0 text-[#101010]/70' />
-                        <span className='capitalize'>{ev.participationType}</span>
-                      </div>
-                      {ev.college && (
-                        <div className='flex items-center gap-2'>
-                          <Building2 size={14} className='shrink-0 text-[#101010]/70' />
-                          <Link
-                            to={`/colleges/${ev.college._id}`}
-                            className='font-semibold text-[#101010] hover:underline truncate'
-                          >
-                            {ev.college.name}
-                          </Link>
+                      <div className='space-y-1 text-xs text-[#101010]/70'>
+                        <div className='flex items-center gap-1.5'>
+                          <Calendar size={13} className='shrink-0 text-[#101010]/65' />
+                          <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
                         </div>
-                      )}
+                        <div className='flex items-center gap-1.5'>
+                          <MapPin size={13} className='shrink-0 text-[#101010]/65' />
+                          <span className='truncate'>{ev.venue || 'Campus Venue'}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                    <div className='pt-2'>
+                    <div>
                       <Link
                         to={`/events/${ev._id}`}
-                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
+                        className='inline-flex items-center gap-1.5 rounded-full border border-[#101010]/20 bg-[#FFFFFF] hover:bg-[#27C77B]/20 px-3.5 py-1.5 text-xs font-semibold text-[#101010] transition-colors'
                       >
                         <span>View Details</span>
-                        <ArrowRight size={15} />
+                        <ArrowRight size={13} />
                       </Link>
                     </div>
                   </div>

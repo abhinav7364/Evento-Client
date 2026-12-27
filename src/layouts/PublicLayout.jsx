@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Sparkles, Star, X } from 'lucide-react';
+import { Menu, Search, Sparkles, Star, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
@@ -20,6 +20,7 @@ function readAuthFromStorage() {
 export default function PublicLayout() {
   const [openMenuPath, setOpenMenuPath] = useState(null);
   const [auth, setAuth] = useState(readAuthFromStorage);
+  const [searchTerm, setSearchTerm] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -92,6 +93,13 @@ export default function PublicLayout() {
 
   const closeMobileMenu = () => setOpenMenuPath(null);
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = searchTerm.trim();
+    closeMobileMenu();
+    navigate(q ? `/events?search=${encodeURIComponent(q)}` : '/events');
+  };
+
   const handleLogout = async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
@@ -153,8 +161,13 @@ export default function PublicLayout() {
                 aria-current={isEventsActive ? 'page' : undefined}
                 className={navLinkClass(isEventsActive)}
               >
-                Explore Events
+                {isHomeActive ? 'Events' : 'Explore Events'}
               </Link>
+              {isHomeActive && (
+                <a href='#upcoming-fests' className={navLinkClass(false)}>
+                  Fests
+                </a>
+              )}
               <Link
                 to='/colleges'
                 aria-current={isCollegesActive ? 'page' : undefined}
@@ -164,8 +177,24 @@ export default function PublicLayout() {
               </Link>
             </nav>
 
-            {/* Right: Desktop Auth Actions */}
+            {/* Right: Desktop Search + Auth Actions */}
             <div className='hidden md:flex items-center gap-2.5'>
+              {isHomeActive && (
+                <form onSubmit={handleSearchSubmit} className='relative hidden lg:block'>
+                  <Search
+                    size={15}
+                    className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#101010]/50'
+                  />
+                  <input
+                    type='search'
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder='Search events...'
+                    aria-label='Search events'
+                    className='w-48 rounded-full border border-[#101010]/15 bg-[#F7F7F5] pl-8 pr-3 py-1.5 text-sm text-[#101010] placeholder:text-[#101010]/50 focus:outline-none focus:border-[#101010]'
+                  />
+                </form>
+              )}
               {token && dashboardRoute ? (
                 <>
                   <Link
@@ -244,6 +273,22 @@ export default function PublicLayout() {
             id='public-mobile-menu'
             className='md:hidden border-t border-border bg-surface px-4 py-4 space-y-3'
           >
+            {isHomeActive && (
+              <form onSubmit={handleSearchSubmit} className='relative'>
+                <Search
+                  size={15}
+                  className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#101010]/50'
+                />
+                <input
+                  type='search'
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder='Search events...'
+                  aria-label='Search events'
+                  className='w-full rounded-full border border-[#101010]/15 bg-[#F7F7F5] pl-8 pr-3 py-2 text-sm text-[#101010] placeholder:text-[#101010]/50 focus:outline-none focus:border-[#101010]'
+                />
+              </form>
+            )}
             <nav className='flex flex-col gap-1' aria-label='Mobile navigation'>
               <NavLink
                 to='/'
@@ -259,8 +304,17 @@ export default function PublicLayout() {
                 className={navLinkClass(isEventsActive)}
                 onClick={closeMobileMenu}
               >
-                Explore Events
+                {isHomeActive ? 'Events' : 'Explore Events'}
               </Link>
+              {isHomeActive && (
+                <a
+                  href='#upcoming-fests'
+                  className={navLinkClass(false)}
+                  onClick={closeMobileMenu}
+                >
+                  Fests
+                </a>
+              )}
               <Link
                 to='/colleges'
                 aria-current={isCollegesActive ? 'page' : undefined}
