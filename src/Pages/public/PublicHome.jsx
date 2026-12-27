@@ -71,16 +71,13 @@ export default function PublicHome() {
   }, []);
 
   const heroEvent = events.find((e) => Boolean(e.banner)) || events[0] || null;
-  const featuredEvents =
-    events.length > 1
-      ? events.filter((e) => e._id !== heroEvent?._id).slice(0, 6)
-      : events.slice(0, 6);
+  const featuredEvents = events.filter((e) => e._id !== heroEvent?._id).slice(0, 6);
   const hasVerifiedStats = !loading && (stats.eventsCount > 0 || stats.collegesCount > 0);
 
   return (
     <div className='space-y-16 sm:space-y-24 pb-12 text-[#101010]'>
       {/* Hero Section */}
-      <section className='relative overflow-hidden rounded-3xl bg-[#FFFFFF] border-2 border-[#101010] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[3px_3px_0px_#101010]'>
+      <section className='relative overflow-hidden rounded-3xl bg-[#FFFFFF] border-2 border-[#101010] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[6px_6px_0px_#101010]'>
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center'>
           {/* Left Copy & CTA */}
           <div className='lg:col-span-6 space-y-6 relative z-10'>
@@ -101,7 +98,7 @@ export default function PublicHome() {
             <div className='flex flex-wrap items-center gap-4 pt-1'>
               <Link
                 to='/events'
-                className='group inline-flex items-center gap-2.5 rounded-xl bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] hover:scale-[1.03] transition-transform duration-200'
+                className='group inline-flex items-center gap-2.5 rounded-xl bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:scale-[1.03] transition-transform duration-200'
               >
                 <span>Explore Events</span>
                 <ArrowRight
@@ -174,26 +171,26 @@ export default function PublicHome() {
       {hasVerifiedStats && (
         <section aria-label='Platform statistics'>
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-3xl mx-auto'>
-            <div className='rounded-2xl bg-[#FFFFFF] border-2 border-[#101010] px-6 py-5 shadow-[4px_4px_0px_#101010] flex items-center justify-between gap-4'>
+            <div className='rounded-2xl bg-[#FFDF38]/20 border border-[#101010]/15 px-6 py-5 shadow-xs flex items-center justify-between gap-4'>
               <div>
                 <p className='text-xs font-bold uppercase tracking-wider text-[#101010]/65'>
                   Events Hosted
                 </p>
                 <p className='mt-1 text-3xl font-extrabold text-[#101010]'>{stats.eventsCount}</p>
               </div>
-              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFDF38] border-2 border-[#101010]'>
+              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFDF38] border border-[#101010]/20'>
                 <Calendar size={20} className='text-[#101010]' />
               </span>
             </div>
 
-            <div className='rounded-2xl bg-[#FFFFFF] border-2 border-[#101010] px-6 py-5 shadow-[4px_4px_0px_#101010] flex items-center justify-between gap-4'>
+            <div className='rounded-2xl bg-[#27C77B]/15 border border-[#101010]/15 px-6 py-5 shadow-xs flex items-center justify-between gap-4'>
               <div>
                 <p className='text-xs font-bold uppercase tracking-wider text-[#101010]/65'>
                   Colleges on Evento
                 </p>
                 <p className='mt-1 text-3xl font-extrabold text-[#101010]'>{stats.collegesCount}</p>
               </div>
-              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#27C77B] border-2 border-[#101010]'>
+              <span className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#27C77B] border border-[#101010]/20'>
                 <Building2 size={20} className='text-[#101010]' />
               </span>
             </div>
@@ -231,9 +228,9 @@ export default function PublicHome() {
         </div>
 
         {!loading && fests.length === 0 ? (
-          <div className='rounded-2xl border-2 border-[#101010] bg-[#FFFFFF] p-6 sm:p-8 shadow-[3px_3px_0px_#101010] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+          <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div className='flex items-start gap-3.5'>
-              <span className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFDF38] border-2 border-[#101010] shrink-0'>
+              <span className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFDF38] border border-[#101010]/20 shrink-0'>
                 <Calendar size={18} className='text-[#101010]' />
               </span>
               <div>
@@ -245,7 +242,7 @@ export default function PublicHome() {
             </div>
             <Link
               to='/events'
-              className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-5 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all shrink-0'
+              className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-5 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/20 transition-colors shrink-0'
             >
               <span>Browse Events</span>
               <ArrowRight size={15} />
@@ -261,15 +258,15 @@ export default function PublicHome() {
               return (
                 <article
                   key={fest._id}
-                  className='rounded-2xl border-2 border-[#101010] bg-[#FFFFFF] overflow-hidden shadow-[4px_4px_0px_#101010] flex flex-col justify-between'
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] overflow-hidden shadow-xs flex flex-col justify-between'
                 >
-                  <div className='h-44 w-full overflow-hidden border-b-2 border-[#101010] bg-[#F7F7F5] relative'>
+                  <div className='h-44 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'>
                     <img
                       src={FALLBACK_EVENT_IMAGES[index % FALLBACK_EVENT_IMAGES.length]}
                       alt={fest.title}
                       className='w-full h-full object-cover'
                     />
-                    <span className='absolute top-3 left-3 inline-block rounded-lg bg-[#FFDF38] border border-[#101010] px-2.5 py-1 text-xs font-bold text-[#101010]'>
+                    <span className='absolute top-3 left-3 inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/20 px-2.5 py-1 text-xs font-bold text-[#101010]'>
                       Fest
                     </span>
                   </div>
@@ -282,7 +279,7 @@ export default function PublicHome() {
 
                       <div className='space-y-1.5 text-sm text-[#101010]/75'>
                         <div className='flex items-center gap-2'>
-                          <Calendar size={14} className='shrink-0 text-[#101010]' />
+                          <Calendar size={14} className='shrink-0 text-[#101010]/70' />
                           <span>
                             {new Date(fest.startDate).toLocaleDateString()} –{' '}
                             {new Date(fest.endDate).toLocaleDateString()}
@@ -290,7 +287,7 @@ export default function PublicHome() {
                         </div>
                         {fest.college && (
                           <div className='flex items-center gap-2'>
-                            <Building2 size={14} className='shrink-0 text-[#101010]' />
+                            <Building2 size={14} className='shrink-0 text-[#101010]/70' />
                             <span className='font-medium truncate'>{fest.college.name}</span>
                           </div>
                         )}
@@ -300,7 +297,7 @@ export default function PublicHome() {
                     <div className='pt-2'>
                       <Link
                         to={festDetailsLink}
-                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-4 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
                       >
                         <span>View Details</span>
                         <ArrowRight size={15} />
@@ -335,19 +332,21 @@ export default function PublicHome() {
         </div>
 
         {!loading && featuredEvents.length === 0 ? (
-          <div className='rounded-2xl border-2 border-[#101010]/20 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
-            No published events available right now.
+          <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
+            {events.length > 0
+              ? 'More featured events will appear here soon.'
+              : 'No published events available right now.'}
           </div>
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
             {featuredEvents.map((ev, index) => (
               <article
                 key={ev._id}
-                className='rounded-2xl border-2 border-[#101010] bg-[#FFFFFF] shadow-[4px_4px_0px_#101010] overflow-hidden flex flex-col'
+                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col'
               >
                 <Link
                   to={`/events/${ev._id}`}
-                  className='block h-52 w-full overflow-hidden border-b-2 border-[#101010] bg-[#F7F7F5] relative'
+                  className='block h-52 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'
                 >
                   <img
                     src={getEventImage(ev, index)}
@@ -359,10 +358,10 @@ export default function PublicHome() {
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
                   <div className='space-y-3'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-lg bg-[#FFDF38] border border-[#101010] px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                      <span className='inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
                         {ev.category || 'General'}
                       </span>
-                      <span className='inline-block rounded-lg bg-[#F7F7F5] border border-[#101010] px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                      <span className='inline-block rounded-lg bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
                         {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
                       </span>
                     </div>
@@ -375,20 +374,20 @@ export default function PublicHome() {
 
                     <div className='space-y-1.5 text-sm text-[#101010]/75'>
                       <div className='flex items-center gap-2'>
-                        <Calendar size={14} className='shrink-0 text-[#101010]' />
+                        <Calendar size={14} className='shrink-0 text-[#101010]/70' />
                         <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
                       </div>
                       <div className='flex items-center gap-2'>
-                        <MapPin size={14} className='shrink-0 text-[#101010]' />
+                        <MapPin size={14} className='shrink-0 text-[#101010]/70' />
                         <span className='truncate'>{ev.venue}</span>
                       </div>
                       <div className='flex items-center gap-2'>
-                        <Users size={14} className='shrink-0 text-[#101010]' />
+                        <Users size={14} className='shrink-0 text-[#101010]/70' />
                         <span className='capitalize'>{ev.participationType}</span>
                       </div>
                       {ev.college && (
                         <div className='flex items-center gap-2'>
-                          <Building2 size={14} className='shrink-0 text-[#101010]' />
+                          <Building2 size={14} className='shrink-0 text-[#101010]/70' />
                           <Link
                             to={`/colleges/${ev.college._id}`}
                             className='font-semibold text-[#101010] hover:underline truncate'
@@ -403,7 +402,7 @@ export default function PublicHome() {
                   <div className='pt-2'>
                     <Link
                       to={`/events/${ev._id}`}
-                      className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-4 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
+                      className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
                     >
                       <span>View Details</span>
                       <ArrowRight size={15} />
@@ -428,7 +427,7 @@ export default function PublicHome() {
         </div>
 
         {!loading && colleges.length === 0 ? (
-          <div className='rounded-2xl border-2 border-[#101010]/20 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
+          <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
             No verified colleges listed yet.
           </div>
         ) : (
@@ -444,17 +443,17 @@ export default function PublicHome() {
               <Link
                 key={col._id}
                 to={`/colleges/${col._id}`}
-                className='group flex items-center justify-between gap-4 rounded-2xl border-2 border-[#101010] bg-[#FFFFFF] p-5 shadow-[4px_4px_0px_#101010] hover:bg-[#FFDF38]/20 transition-colors'
+                className='group flex items-center justify-between gap-4 rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-5 shadow-xs hover:border-[#101010]/25 transition-colors'
               >
                 <div className='flex items-center gap-4 min-w-0'>
                   {col.logo ? (
                     <img
                       src={col.logo}
                       alt={`${col.name} logo`}
-                      className='w-12 h-12 rounded-xl object-cover border-2 border-[#101010] shrink-0 bg-[#F7F7F5]'
+                      className='w-12 h-12 rounded-xl object-cover border border-[#101010]/15 shrink-0 bg-[#F7F7F5]'
                     />
                   ) : (
-                    <span className='inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#FFDF38] border-2 border-[#101010] text-[#101010] shrink-0'>
+                    <span className='inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#FFDF38] border border-[#101010]/15 text-[#101010] shrink-0'>
                       <Building2 size={22} />
                     </span>
                   )}
