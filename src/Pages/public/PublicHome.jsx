@@ -90,11 +90,7 @@ export default function PublicHome() {
             </span>
 
             <h1 className='text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-[#101010] tracking-tight leading-[1.08]'>
-              Discover College{' '}
-              <span className='inline-block bg-[#FFDF38] px-3 py-0.5 rounded-xl border-2 border-[#101010] -rotate-1'>
-                Events
-              </span>{' '}
-              &amp; Fests
+              Discover College Events &amp; Fests
             </h1>
 
             <p className='text-base sm:text-lg text-[#101010]/75 max-w-xl leading-relaxed'>
