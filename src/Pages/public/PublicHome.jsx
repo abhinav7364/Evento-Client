@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
+import heroCampusImg from '../../assets/hero-campus.jpg';
 import eventCulturalImg from '../../assets/event-cultural.jpg';
 import eventTechImg from '../../assets/event-tech.jpg';
 import eventCompetitionImg from '../../assets/event-competition.jpg';
@@ -17,19 +18,17 @@ import './PublicHome.css';
 
 const FALLBACK_EVENT_IMAGES = [eventCulturalImg, eventTechImg, eventCompetitionImg];
 
-function getEventImage(ev, index) {
-  if (ev?.banner) return ev.banner;
-  if (index === 0) {
-    const cat = String(ev?.category || '').toLowerCase();
-    if (cat.includes('tech') || cat.includes('hack') || cat.includes('code')) return eventTechImg;
-    if (cat.includes('cult') || cat.includes('music') || cat.includes('concert')) {
-      return eventCulturalImg;
+function assignEventImages(eventList) {
+  let fallbackCursor = 0;
+  return eventList.map((ev) => {
+    if (ev?.banner) return ev.banner;
+    if (fallbackCursor < FALLBACK_EVENT_IMAGES.length) {
+      const img = FALLBACK_EVENT_IMAGES[fallbackCursor];
+      fallbackCursor += 1;
+      return img;
     }
-    if (cat.includes('robot') || cat.includes('comp') || cat.includes('sport')) {
-      return eventCompetitionImg;
-    }
-  }
-  return FALLBACK_EVENT_IMAGES[index % FALLBACK_EVENT_IMAGES.length];
+    return null;
+  });
 }
 
 export default function PublicHome() {
@@ -70,8 +69,10 @@ export default function PublicHome() {
     loadHomeData();
   }, []);
 
-  const heroEvent = events.find((e) => Boolean(e.banner)) || events[0] || null;
-  const featuredEvents = events.filter((e) => e._id !== heroEvent?._id).slice(0, 6);
+  const featuredEvents = events
+    .filter((ev, idx, arr) => arr.findIndex((item) => item._id === ev._id) === idx)
+    .slice(0, 6);
+  const featuredEventImages = assignEventImages(featuredEvents);
   const hasVerifiedStats = !loading && (stats.eventsCount > 0 || stats.collegesCount > 0);
 
   return (
@@ -121,46 +122,14 @@ export default function PublicHome() {
               className='absolute -bottom-5 left-2 sm:left-8 w-48 h-40 sm:w-64 sm:h-48 bg-[#27C77B] rounded-[58%_42%_38%_62%/52%_60%_40%_48%] border-2 border-[#101010]'
             />
 
-            {/* Main Event Photo Frame */}
+            {/* Main Campus Hero Photo Frame */}
             <div className='relative z-10 w-full max-w-lg'>
               <div className='rounded-3xl overflow-hidden border-2 border-[#101010] bg-[#F7F7F5] shadow-[6px_6px_0px_#101010] aspect-[4/3]'>
                 <img
-                  src={getEventImage(heroEvent, 0)}
-                  alt={heroEvent ? heroEvent.title : 'College fest and campus event'}
+                  src={heroCampusImg}
+                  alt='Students enjoying a lively college fest and campus activity'
                   className='w-full h-full object-cover'
                 />
-              </div>
-
-              {/* Small Floating Information Card */}
-              <div className='mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-6 z-20 rounded-2xl bg-[#FFFFFF] border-2 border-[#101010] px-4 py-3 shadow-[4px_4px_0px_#101010] max-w-xs'>
-                {heroEvent ? (
-                  <Link to={`/events/${heroEvent._id}`} className='block group'>
-                    <div className='flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#101010]/65'>
-                      <span className='inline-block w-2 h-2 rounded-full bg-[#27C77B] border border-[#101010]' />
-                      <span>{heroEvent.category || 'Featured Event'}</span>
-                    </div>
-                    <p className='mt-0.5 text-sm font-bold text-[#101010] group-hover:underline line-clamp-1'>
-                      {heroEvent.title}
-                    </p>
-                    <p className='mt-0.5 text-xs text-[#101010]/70 truncate'>
-                      {heroEvent.date ? new Date(heroEvent.date).toLocaleDateString() : 'TBA'}
-                      {heroEvent.college?.name ? ` • ${heroEvent.college.name}` : ''}
-                    </p>
-                  </Link>
-                ) : (
-                  <div>
-                    <div className='flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#101010]/65'>
-                      <span className='inline-block w-2 h-2 rounded-full bg-[#27C77B] border border-[#101010]' />
-                      <span>Verified Campus Hub</span>
-                    </div>
-                    <p className='mt-0.5 text-sm font-bold text-[#101010]'>
-                      Fests, Hackathons &amp; Shows
-                    </p>
-                    <p className='mt-0.5 text-xs text-[#101010]/70'>
-                      Instant registration &amp; check-in passes
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
           </div>
@@ -339,21 +308,33 @@ export default function PublicHome() {
           </div>
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
-            {featuredEvents.map((ev, index) => (
-              <article
-                key={ev._id}
-                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col'
-              >
-                <Link
-                  to={`/events/${ev._id}`}
-                  className='block h-52 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'
+            {featuredEvents.map((ev, index) => {
+              const eventImage = featuredEventImages[index];
+
+              return (
+                <article
+                  key={ev._id}
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col'
                 >
-                  <img
-                    src={getEventImage(ev, index)}
-                    alt={ev.title}
-                    className='w-full h-full object-cover hover:scale-105 transition-transform duration-300'
-                  />
-                </Link>
+                  <Link
+                    to={`/events/${ev._id}`}
+                    className='block h-52 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'
+                  >
+                    {eventImage ? (
+                      <img
+                        src={eventImage}
+                        alt={ev.title}
+                        className='w-full h-full object-cover hover:scale-105 transition-transform duration-300'
+                      />
+                    ) : (
+                      <div className='w-full h-full flex flex-col items-center justify-center gap-2 text-[#101010]/45'>
+                        <Calendar size={28} />
+                        <span className='text-xs font-semibold uppercase tracking-wider'>
+                          Campus Event
+                        </span>
+                      </div>
+                    )}
+                  </Link>
 
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
                   <div className='space-y-3'>
@@ -399,18 +380,19 @@ export default function PublicHome() {
                     </div>
                   </div>
 
-                  <div className='pt-2'>
-                    <Link
-                      to={`/events/${ev._id}`}
-                      className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
-                    >
-                      <span>View Details</span>
-                      <ArrowRight size={15} />
-                    </Link>
+                    <div className='pt-2'>
+                      <Link
+                        to={`/events/${ev._id}`}
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
+                      >
+                        <span>View Details</span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
