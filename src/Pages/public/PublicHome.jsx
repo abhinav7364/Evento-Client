@@ -101,10 +101,13 @@ export default function PublicHome() {
             <div className='flex flex-wrap items-center gap-4 pt-1'>
               <Link
                 to='/events'
-                className='inline-flex items-center gap-2.5 rounded-xl bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] shadow-[4px_4px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#101010] transition-all'
+                className='group inline-flex items-center gap-2.5 rounded-xl bg-[#27C77B] px-7 py-3.5 text-sm sm:text-base font-bold text-[#101010] border-2 border-[#101010] hover:scale-[1.03] transition-transform duration-200'
               >
                 <span>Explore Events</span>
-                <ArrowRight size={18} />
+                <ArrowRight
+                  size={18}
+                  className='transition-transform duration-200 group-hover:translate-x-1'
+                />
               </Link>
             </div>
           </div>
@@ -430,13 +433,12 @@ export default function PublicHome() {
           </div>
         ) : (
           <div
-            className={`grid gap-5 ${
-              colleges.length === 1
-                ? 'grid-cols-1 max-w-md'
-                : colleges.length === 2
-                  ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-            }`}
+            className={`grid gap-5 ${colleges.length === 1
+              ? 'grid-cols-1 max-w-md'
+              : colleges.length === 2
+                ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+              }`}
           >
             {colleges.map((col) => (
               <Link
