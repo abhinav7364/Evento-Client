@@ -175,7 +175,7 @@ export default function PublicLayout() {
   };
 
   return (
-    <div className='min-h-screen flex flex-col bg-[#F7F7F5] text-[#101010] font-sans'>
+    <div className='min-h-screen flex flex-col bg-[#F7F7F5] text-[#101010] font-sans overflow-x-hidden'>
       {/* Sticky Navbar */}
       <header className='sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#101010]/10'>
         <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>

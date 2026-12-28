@@ -77,9 +77,9 @@ export default function PublicHome() {
     !loading && (stats.eventsCount > 0 || stats.collegesCount > 0 || stats.festsCount > 0);
 
   return (
-    <div className='space-y-16 sm:space-y-24 pb-12 text-[#101010]'>
+    <div className='space-y-12 sm:space-y-24 pb-10 sm:pb-12 text-[#101010]'>
       {/* Hero Section */}
-      <section className='relative overflow-hidden rounded-3xl bg-[#F7F7F5] px-4 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16'>
+      <section className='relative overflow-hidden rounded-3xl bg-[#F7F7F5] px-4 py-6 sm:px-8 sm:py-14 lg:px-10 lg:py-16'>
         {/* Subtle decorative background blobs */}
         <div
           aria-hidden='true'
@@ -94,9 +94,9 @@ export default function PublicHome() {
           className='pointer-events-none absolute bottom-0 left-[38%] w-36 h-16 rounded-t-full bg-[#27C77B]/15'
         />
 
-        <div className='relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center'>
+        <div className='relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-6 items-center'>
           {/* Left Copy & CTA */}
-          <div className='lg:col-span-5 space-y-6'>
+          <div className='lg:col-span-5 space-y-4 sm:space-y-6'>
             <h1 className='text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold text-[#101010] tracking-tight leading-[1.04]'>
               <span className='block'>Discover.</span>
               <span className='block'>Participate.</span>
@@ -142,11 +142,11 @@ export default function PublicHome() {
             aria-hidden='true'
             className='lg:col-span-7 relative select-none pointer-events-none'
           >
-            <div className='relative mx-auto max-w-xl h-[300px] sm:h-[370px] lg:h-[400px]'>
+            <div className='relative mx-auto max-w-xl h-[235px] sm:h-[370px] lg:h-[400px]'>
               {/* Yellow starburst behind top-left card */}
               <svg
                 viewBox='0 0 140 80'
-                className='absolute top-1 left-[14%] sm:left-[18%] w-28 sm:w-36 h-auto text-[#FFDF38] z-0'
+                className='absolute top-0 sm:top-1 left-[14%] sm:left-[18%] w-24 sm:w-36 h-auto text-[#FFDF38] z-0'
                 fill='currentColor'
               >
                 <polygon points='10,75 0,25 30,45 48,5 70,38 98,8 110,48 140,30 125,75' />
@@ -155,7 +155,7 @@ export default function PublicHome() {
               {/* Playful Megaphone Doodle (top right) */}
               <svg
                 viewBox='0 0 64 64'
-                className='absolute -top-2 right-2 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 z-30 -rotate-12'
+                className='absolute top-0 sm:-top-2 right-1 sm:right-6 w-10 h-10 sm:w-14 sm:h-14 z-30 -rotate-12'
                 fill='none'
               >
                 <path
@@ -181,7 +181,7 @@ export default function PublicHome() {
               </svg>
 
               {/* Collage Photo 1: Cultural / Stage Crowd (left tilted) */}
-              <div className='absolute top-10 sm:top-12 left-0 sm:left-2 w-[48%] sm:w-[46%] aspect-[4/3] -rotate-6 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-10 bg-[#101010]'>
+              <div className='absolute top-7 sm:top-12 left-0 sm:left-2 w-[47%] sm:w-[46%] aspect-[4/3] -rotate-6 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-10 bg-[#101010]'>
                 <img
                   src={eventCulturalImg}
                   alt=''
@@ -190,7 +190,7 @@ export default function PublicHome() {
               </div>
 
               {/* Collage Photo 2: Achievement / Competition (top-right tilted) */}
-              <div className='absolute top-2 sm:top-3 right-[12%] sm:right-[15%] w-[40%] sm:w-[37%] aspect-[3/4] rotate-3 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-20 bg-[#101010]'>
+              <div className='absolute top-1 sm:top-3 right-[12%] sm:right-[15%] w-[38%] sm:w-[37%] aspect-[3/4] rotate-3 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-lg z-20 bg-[#101010]'>
                 <img
                   src={eventCompetitionImg}
                   alt=''
@@ -199,7 +199,7 @@ export default function PublicHome() {
               </div>
 
               {/* Collage Photo 3: Campus Activities & Collaboration (bottom-right overlapping) */}
-              <div className='absolute bottom-4 sm:bottom-5 right-0 sm:right-2 w-[50%] sm:w-[47%] aspect-[16/10] -rotate-2 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-xl z-30 bg-[#101010]'>
+              <div className='absolute bottom-2 sm:bottom-5 right-0 sm:right-2 w-[49%] sm:w-[47%] aspect-[16/10] -rotate-2 rounded-2xl overflow-hidden border-4 border-[#FFFFFF] ring-1 ring-[#101010]/15 shadow-xl z-30 bg-[#101010]'>
                 <img
                   src={heroCampusImg}
                   alt=''
@@ -210,7 +210,7 @@ export default function PublicHome() {
               {/* Loop-de-loop doodle (bottom left) */}
               <svg
                 viewBox='0 0 60 50'
-                className='absolute bottom-8 left-[4%] sm:left-[6%] w-10 h-10 text-[#101010] z-20'
+                className='absolute bottom-5 sm:bottom-8 left-[4%] sm:left-[6%] w-8 h-8 sm:w-10 sm:h-10 text-[#101010] z-20'
                 fill='none'
               >
                 <path
@@ -224,7 +224,7 @@ export default function PublicHome() {
               {/* Calendar doodle (bottom center-left) */}
               <svg
                 viewBox='0 0 56 56'
-                className='absolute bottom-0 left-[30%] sm:left-[32%] w-11 h-11 sm:w-12 sm:h-12 z-30 rotate-6'
+                className='absolute bottom-0 left-[30%] sm:left-[32%] w-9 h-9 sm:w-12 sm:h-12 z-30 rotate-6'
                 fill='none'
               >
                 <rect
@@ -456,18 +456,18 @@ export default function PublicHome() {
               : 'No published events available right now.'}
           </div>
         ) : (
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'>
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5'>
             {featuredEvents.map((ev, index) => {
               const eventImage = featuredEventImages[index];
 
               return (
                 <article
                   key={ev._id}
-                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3.5 shadow-xs flex items-stretch gap-4'
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3 sm:p-3.5 shadow-xs flex items-stretch gap-3 sm:gap-4'
                 >
                   <Link
                     to={`/events/${ev._id}`}
-                    className='block w-28 sm:w-32 min-h-[120px] shrink-0 overflow-hidden rounded-xl bg-[#F7F7F5]'
+                    className='block w-24 sm:w-32 min-h-[100px] sm:min-h-[120px] shrink-0 overflow-hidden rounded-xl bg-[#F7F7F5]'
                   >
                     {eventImage ? (
                       <img
