@@ -6,6 +6,7 @@ import {
   Building2,
   Calendar,
   MapPin,
+  RefreshCw,
   Star,
 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
@@ -31,6 +32,50 @@ function formatFestDateRange(startDate, endDate) {
   return 'Dates TBA';
 }
 
+function toUtcDayTimestamp(value) {
+  if (!value) return null;
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+      return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    }
+  }
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+function getTodayUtcDayTimestamp() {
+  const now = new Date();
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getEventStatusAndSortKey(ev, todayUtcDay) {
+  if (!ev || (ev.status && ev.status !== 'published')) return null;
+
+  const startDay = toUtcDayTimestamp(ev.startDate || ev.date);
+  const endDay = toUtcDayTimestamp(ev.endDate || ev.date);
+  if (startDay === null || endDay === null) return null;
+
+  const rangeEnd = Math.max(startDay, endDay);
+  if (rangeEnd < todayUtcDay) return null;
+
+  if (todayUtcDay >= startDay && todayUtcDay <= rangeEnd) {
+    return { status: 'ongoing', sortDate: startDay };
+  }
+
+  return { status: 'upcoming', sortDate: startDay };
+}
+
+function formatEventDate(ev) {
+  if (ev?.startDate && ev?.endDate) {
+    return formatFestDateRange(ev.startDate, ev.endDate);
+  }
+  const d = ev?.date ? new Date(ev.date) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'Date TBA';
+  return d.toLocaleDateString();
+}
+
 function assignEventImages(eventList) {
   let fallbackCursor = 0;
   return eventList.map((ev) => {
@@ -51,8 +96,11 @@ export default function PublicHome() {
   const [stats, setStats] = useState({ eventsCount: 0, collegesCount: 0, festsCount: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadHomeData = async () => {
       try {
         const [festsRes, eventsRes, collegesRes] = await Promise.all([
@@ -61,32 +109,60 @@ export default function PublicHome() {
           apiRequest('/colleges'),
         ]);
 
+        if (cancelled) return;
+
         const allFests = festsRes.data || [];
         const allEvents = eventsRes.events || [];
         const allColleges = collegesRes.data || [];
 
         setFests(allFests.slice(0, 3));
-        setEvents(allEvents.slice(0, 7));
+        setEvents(allEvents);
         setColleges(allColleges.slice(0, 6));
         setStats({
           eventsCount: allEvents.length,
           collegesCount: allColleges.length,
           festsCount: allFests.length,
         });
+        setError('');
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) {
+          setError(err.message || 'Failed to load homepage data.');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     loadHomeData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
+  const handleRetry = () => {
+    setLoading(true);
+    setError('');
+    setReloadKey((prev) => prev + 1);
+  };
+
+  const todayUtcDay = getTodayUtcDayTimestamp();
   const featuredEvents = events
     .filter((ev, idx, arr) => arr.findIndex((item) => item._id === ev._id) === idx)
+    .map((ev) => {
+      const meta = getEventStatusAndSortKey(ev, todayUtcDay);
+      return meta ? { ev, ...meta } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.status !== b.status) {
+        return a.status === 'ongoing' ? -1 : 1;
+      }
+      return a.sortDate - b.sortDate;
+    })
     .slice(0, 6);
-  const featuredEventImages = assignEventImages(featuredEvents);
+  const featuredEventImages = assignEventImages(featuredEvents.map((item) => item.ev));
   const hasVerifiedStats =
     !loading && (stats.eventsCount > 0 || stats.collegesCount > 0 || stats.festsCount > 0);
 
@@ -336,13 +412,23 @@ export default function PublicHome() {
         </div>
       )}
 
-      {error && (
+      {!loading && error && (
         <div
           role='alert'
-          className='flex items-start gap-2.5 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
+          className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm text-red-800'
         >
-          <AlertCircle size={17} className='shrink-0 mt-0.5' />
-          <span>{error}</span>
+          <div className='flex items-start gap-2.5'>
+            <AlertCircle size={18} className='shrink-0 mt-0.5' />
+            <span>{error}</span>
+          </div>
+          <button
+            type='button'
+            onClick={handleRetry}
+            className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#101010] border border-[#101010]/20 hover:bg-[#F7F7F5] transition-colors shrink-0 cursor-pointer'
+          >
+            <RefreshCw size={14} />
+            <span>Retry</span>
+          </button>
         </div>
       )}
 
@@ -462,7 +548,7 @@ export default function PublicHome() {
               Featured Events
             </h2>
             <p className='text-sm text-[#101010]/70 mt-1'>
-              Competitions, workshops, and showcases open for registration.
+              Discover upcoming and ongoing college events open for registration.
             </p>
           </div>
           <Link
@@ -474,69 +560,127 @@ export default function PublicHome() {
           </Link>
         </div>
 
-        {!loading && !error && featuredEvents.length === 0 ? (
-          <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
-            {events.length > 0
-              ? 'More featured events will appear here soon.'
-              : 'No published events available right now.'}
+        {loading ? (
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] overflow-hidden animate-pulse'
+              >
+                <div className='h-48 w-full bg-[#101010]/10' />
+                <div className='p-5 space-y-3'>
+                  <div className='h-4 w-24 rounded bg-[#101010]/10' />
+                  <div className='h-5 w-3/4 rounded bg-[#101010]/10' />
+                  <div className='h-4 w-1/2 rounded bg-[#101010]/10' />
+                  <div className='h-10 w-full rounded-xl bg-[#101010]/10 mt-2' />
+                </div>
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5'>
-            {featuredEvents.map((ev, index) => {
+        ) : !error && featuredEvents.length === 0 ? (
+          <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+            <div className='flex items-start gap-3.5'>
+              <span className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFDF38] border border-[#101010]/20 shrink-0'>
+                <Calendar size={18} className='text-[#101010]' />
+              </span>
+              <div>
+                <h3 className='text-base font-bold text-[#101010]'>
+                  No upcoming or ongoing events right now
+                </h3>
+                <p className='text-sm text-[#101010]/70 mt-0.5'>
+                  Check back soon for new college events, or browse the full archive.
+                </p>
+              </div>
+            </div>
+            <Link
+              to='/events'
+              className='inline-flex items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-5 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all shrink-0'
+            >
+              <span>Browse All Events</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        ) : !error ? (
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+            {featuredEvents.map(({ ev, status }, index) => {
               const eventImage = featuredEventImages[index];
 
               return (
                 <article
                   key={ev._id}
-                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3 sm:p-3.5 shadow-xs flex items-stretch gap-3 sm:gap-4'
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col justify-between'
                 >
                   <Link
                     to={`/events/${ev._id}`}
-                    className='block w-24 sm:w-32 min-h-[100px] sm:min-h-[120px] shrink-0 overflow-hidden rounded-xl bg-[#F7F7F5]'
+                    className='block h-48 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'
                   >
                     {eventImage ? (
                       <img
                         src={eventImage}
                         alt={ev.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = eventCulturalImg;
+                        }}
                         className='w-full h-full object-cover hover:scale-105 transition-transform duration-300'
                       />
                     ) : (
-                      <div className='w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#101010]/45 px-2 text-center'>
-                        <Calendar size={22} />
-                        <span className='text-[10px] font-semibold uppercase tracking-wider'>
-                          Event
+                      <div className='w-full h-full flex flex-col items-center justify-center gap-2 text-[#101010]/45'>
+                        <Calendar size={26} />
+                        <span className='text-xs font-semibold uppercase tracking-wider'>
+                          Campus Event
                         </span>
                       </div>
                     )}
+                    {status === 'ongoing' && (
+                      <span className='absolute top-3 left-3 inline-block rounded-lg bg-[#27C77B] border border-[#101010]/20 px-2.5 py-1 text-xs font-bold text-[#101010]'>
+                        Ongoing
+                      </span>
+                    )}
                   </Link>
 
-                  <div className='flex-1 min-w-0 py-0.5 flex flex-col justify-between gap-2.5'>
-                    <div className='space-y-1.5'>
-                      <h3 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
+                  <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
+                    <div className='space-y-3'>
+                      <div className='flex flex-wrap items-center gap-2'>
+                        <span className='inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                          {ev.category || 'General'}
+                        </span>
+                        <span className='inline-block rounded-lg bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                          {ev.isPaid ? `INR ${ev.fee}` : 'Free'}
+                        </span>
+                      </div>
+
+                      <h3 className='text-lg font-bold text-[#101010] leading-snug line-clamp-2'>
                         <Link to={`/events/${ev._id}`} className='hover:underline'>
                           {ev.title}
                         </Link>
                       </h3>
 
-                      <div className='space-y-1 text-xs text-[#101010]/70'>
-                        <div className='flex items-center gap-1.5'>
-                          <Calendar size={13} className='shrink-0 text-[#101010]/65' />
-                          <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
+                      <div className='space-y-1.5 text-sm text-[#101010]/75'>
+                        {ev.college?.name && (
+                          <div className='flex items-center gap-2'>
+                            <Building2 size={14} className='shrink-0 text-[#101010]/70' />
+                            <span className='font-medium truncate'>{ev.college.name}</span>
+                          </div>
+                        )}
+                        <div className='flex items-center gap-2'>
+                          <Calendar size={14} className='shrink-0 text-[#101010]/70' />
+                          <span>{formatEventDate(ev)}</span>
                         </div>
-                        <div className='flex items-center gap-1.5'>
-                          <MapPin size={13} className='shrink-0 text-[#101010]/65' />
+                        <div className='flex items-center gap-2'>
+                          <MapPin size={14} className='shrink-0 text-[#101010]/70' />
                           <span className='truncate'>{ev.venue || 'Campus Venue'}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div>
+                    <div className='pt-1'>
                       <Link
                         to={`/events/${ev._id}`}
-                        className='inline-flex items-center gap-1.5 rounded-full border border-[#101010]/20 bg-[#FFFFFF] hover:bg-[#27C77B]/20 px-3.5 py-1.5 text-xs font-semibold text-[#101010] transition-colors'
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-4 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
                       >
                         <span>View Details</span>
-                        <ArrowRight size={13} />
+                        <ArrowRight size={15} />
                       </Link>
                     </div>
                   </div>
@@ -544,7 +688,7 @@ export default function PublicHome() {
               );
             })}
           </div>
-        )}
+        ) : null}
       </section>
 
       {/* Verified Colleges */}
