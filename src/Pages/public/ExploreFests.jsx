@@ -4,6 +4,20 @@ import { AlertCircle, ArrowRight, Building2, Calendar, RefreshCw } from 'lucide-
 import { apiRequest } from '../../services/api';
 import eventCulturalImg from '../../assets/event-cultural.jpg';
 
+function formatFestDateRange(startDate, endDate) {
+  const start = startDate ? new Date(startDate) : null;
+  const end = endDate ? new Date(endDate) : null;
+  const validStart = start && !Number.isNaN(start.getTime());
+  const validEnd = end && !Number.isNaN(end.getTime());
+
+  if (validStart && validEnd) {
+    return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`;
+  }
+  if (validStart) return start.toLocaleDateString();
+  if (validEnd) return end.toLocaleDateString();
+  return 'Dates TBA';
+}
+
 export default function ExploreFests() {
   const [fests, setFests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -127,8 +141,8 @@ export default function ExploreFests() {
       {!loading && !error && fests.length > 0 && (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
           {fests.map((fest) => {
-            const collegeLink = fest.college?._id ? `/colleges/${fest.college._id}` : '/colleges';
-            const festImage = fest.banner || eventCulturalImg;
+            const collegeId = fest.college?._id;
+            const festImage = eventCulturalImg;
 
             return (
               <article
@@ -139,6 +153,11 @@ export default function ExploreFests() {
                   <img
                     src={festImage}
                     alt={fest.title}
+                    onError={(e) => {
+                      if (e.currentTarget.src !== eventCulturalImg) {
+                        e.currentTarget.src = eventCulturalImg;
+                      }
+                    }}
                     className='w-full h-full object-cover'
                   />
                   <span className='absolute top-3 left-3 inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/20 px-2.5 py-1 text-xs font-bold text-[#101010]'>
@@ -155,10 +174,7 @@ export default function ExploreFests() {
                     <div className='space-y-1.5 text-sm text-[#101010]/75'>
                       <div className='flex items-center gap-2'>
                         <Calendar size={14} className='shrink-0 text-[#101010]/70' />
-                        <span>
-                          {new Date(fest.startDate).toLocaleDateString()} –{' '}
-                          {new Date(fest.endDate).toLocaleDateString()}
-                        </span>
+                        <span>{formatFestDateRange(fest.startDate, fest.endDate)}</span>
                       </div>
                       {fest.college?.name && (
                         <div className='flex items-center gap-2'>
@@ -169,15 +185,17 @@ export default function ExploreFests() {
                     </div>
                   </div>
 
-                  <div className='pt-2'>
-                    <Link
-                      to={collegeLink}
-                      className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
-                    >
-                      <span>View College</span>
-                      <ArrowRight size={15} />
-                    </Link>
-                  </div>
+                  {collegeId && (
+                    <div className='pt-2'>
+                      <Link
+                        to={`/colleges/${collegeId}`}
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
+                      >
+                        <span>View College</span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </article>
             );

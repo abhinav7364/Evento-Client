@@ -17,6 +17,20 @@ import './PublicHome.css';
 
 const FALLBACK_EVENT_IMAGES = [eventCulturalImg, eventTechImg, eventCompetitionImg];
 
+function formatFestDateRange(startDate, endDate) {
+  const start = startDate ? new Date(startDate) : null;
+  const end = endDate ? new Date(endDate) : null;
+  const validStart = start && !Number.isNaN(start.getTime());
+  const validEnd = end && !Number.isNaN(end.getTime());
+
+  if (validStart && validEnd) {
+    return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`;
+  }
+  if (validStart) return start.toLocaleDateString();
+  if (validEnd) return end.toLocaleDateString();
+  return 'Dates TBA';
+}
+
 function assignEventImages(eventList) {
   let fallbackCursor = 0;
   return eventList.map((ev) => {
@@ -354,7 +368,7 @@ export default function PublicHome() {
           )}
         </div>
 
-        {!loading && fests.length === 0 ? (
+        {!loading && !error && fests.length === 0 ? (
           <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
             <div className='flex items-start gap-3.5'>
               <span className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#FFDF38] border border-[#101010]/20 shrink-0'>
@@ -378,8 +392,8 @@ export default function PublicHome() {
         ) : (
           <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
             {fests.slice(0, 3).map((fest) => {
-              const collegeLink = fest.college?._id ? `/colleges/${fest.college._id}` : '/colleges';
-              const festImage = fest.banner || eventCulturalImg;
+              const collegeId = fest.college?._id;
+              const festImage = eventCulturalImg;
 
               return (
                 <article
@@ -390,6 +404,11 @@ export default function PublicHome() {
                     <img
                       src={festImage}
                       alt={fest.title}
+                      onError={(e) => {
+                        if (e.currentTarget.src !== eventCulturalImg) {
+                          e.currentTarget.src = eventCulturalImg;
+                        }
+                      }}
                       className='w-full h-full object-cover'
                     />
                     <span className='absolute top-3 left-3 inline-block rounded-lg bg-[#FFDF38] border border-[#101010]/20 px-2.5 py-1 text-xs font-bold text-[#101010]'>
@@ -406,10 +425,7 @@ export default function PublicHome() {
                       <div className='space-y-1.5 text-sm text-[#101010]/75'>
                         <div className='flex items-center gap-2'>
                           <Calendar size={14} className='shrink-0 text-[#101010]/70' />
-                          <span>
-                            {new Date(fest.startDate).toLocaleDateString()} –{' '}
-                            {new Date(fest.endDate).toLocaleDateString()}
-                          </span>
+                          <span>{formatFestDateRange(fest.startDate, fest.endDate)}</span>
                         </div>
                         {fest.college?.name && (
                           <div className='flex items-center gap-2'>
@@ -420,15 +436,17 @@ export default function PublicHome() {
                       </div>
                     </div>
 
-                    <div className='pt-2'>
-                      <Link
-                        to={collegeLink}
-                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
-                      >
-                        <span>View College</span>
-                        <ArrowRight size={15} />
-                      </Link>
-                    </div>
+                    {collegeId && (
+                      <div className='pt-2'>
+                        <Link
+                          to={`/colleges/${collegeId}`}
+                          className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
+                        >
+                          <span>View College</span>
+                          <ArrowRight size={15} />
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </article>
               );
@@ -457,7 +475,7 @@ export default function PublicHome() {
           </Link>
         </div>
 
-        {!loading && featuredEvents.length === 0 ? (
+        {!loading && !error && featuredEvents.length === 0 ? (
           <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
             {events.length > 0
               ? 'More featured events will appear here soon.'
@@ -541,7 +559,7 @@ export default function PublicHome() {
           </p>
         </div>
 
-        {!loading && colleges.length === 0 ? (
+        {!loading && !error && colleges.length === 0 ? (
           <div className='rounded-2xl border border-[#101010]/15 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
             No verified colleges listed yet.
           </div>
