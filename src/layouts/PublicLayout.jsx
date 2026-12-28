@@ -415,10 +415,10 @@ export default function PublicLayout() {
 
       {/* Footer */}
       <footer className='mt-auto bg-[#101010] text-[#FFFFFF] border-t border-[#101010]'>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14'>
-          <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10'>
+        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8'>
             {/* 1. Brand Section */}
-            <div className='sm:col-span-2 lg:col-span-5 space-y-3'>
+            <div className='sm:col-span-2 md:col-span-6 space-y-2.5'>
               <Link
                 to='/'
                 className='inline-flex items-center gap-2.5 text-[#FFFFFF] font-extrabold text-xl tracking-tight hover:opacity-90 transition-opacity'
@@ -426,26 +426,15 @@ export default function PublicLayout() {
                 <EventoLogoMark className='w-7 h-7' />
                 <span>Evento</span>
               </Link>
-              <p className='text-sm text-[#FFFFFF]/70 max-w-sm leading-relaxed'>
-                Discover college events, connect with communities and make every campus experience
-                count.
-              </p>
               <p className='text-sm font-semibold text-[#27C77B]'>Connect. Celebrate. Belong.</p>
             </div>
 
             {/* 2. Explore */}
-            <div className='lg:col-span-2 space-y-3'>
+            <div className='md:col-span-3 space-y-3'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/50'>
                 Explore
               </h3>
               <nav className='flex flex-col gap-2.5' aria-label='Explore navigation'>
-                <Link
-                  to='/'
-                  aria-current={isHomeActive ? 'page' : undefined}
-                  className={footerLinkClass(isHomeActive)}
-                >
-                  Home
-                </Link>
                 <Link
                   to='/events'
                   aria-current={isEventsActive ? 'page' : undefined}
@@ -472,7 +461,7 @@ export default function PublicLayout() {
             </div>
 
             {/* 3. For Colleges */}
-            <div className='lg:col-span-3 space-y-3'>
+            <div className='md:col-span-3 space-y-3'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/50'>
                 For Colleges
               </h3>
@@ -486,42 +475,10 @@ export default function PublicLayout() {
                 </Link>
               </nav>
             </div>
-
-            {/* 4. Account */}
-            <div className='lg:col-span-2 space-y-3'>
-              <h3 className='text-xs font-bold uppercase tracking-wider text-[#FFFFFF]/50'>
-                Account
-              </h3>
-              <nav className='flex flex-col items-start gap-2.5' aria-label='Account links'>
-                {token && dashboardRoute ? (
-                  <>
-                    <Link to={dashboardRoute} className={footerLinkClass(false)}>
-                      Dashboard
-                    </Link>
-                    <button
-                      type='button'
-                      onClick={handleLogout}
-                      className='text-sm text-[#FFFFFF]/70 hover:text-[#FFFFFF] transition-colors cursor-pointer'
-                    >
-                      Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link to='/login' className={footerLinkClass(false)}>
-                      Login
-                    </Link>
-                    <Link to='/register' className={footerLinkClass(false)}>
-                      Sign Up
-                    </Link>
-                  </>
-                )}
-              </nav>
-            </div>
           </div>
 
-          {/* 5. Bottom Section */}
-          <div className='mt-10 pt-6 border-t border-[#FFFFFF]/10 text-xs text-[#FFFFFF]/55'>
+          {/* 4. Bottom Section */}
+          <div className='mt-8 pt-5 border-t border-[#FFFFFF]/10 text-xs text-[#FFFFFF]/55'>
             <span>&copy; {new Date().getFullYear()} Evento. All rights reserved.</span>
           </div>
         </div>
