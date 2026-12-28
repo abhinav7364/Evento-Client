@@ -393,7 +393,7 @@ export default function PublicHome() {
           <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
             {fests.slice(0, 3).map((fest) => {
               const collegeId = fest.college?._id;
-              const festImage = eventCulturalImg;
+              const festImage = fest.banner || eventCulturalImg;
 
               return (
                 <article
@@ -405,9 +405,8 @@ export default function PublicHome() {
                       src={festImage}
                       alt={fest.title}
                       onError={(e) => {
-                        if (e.currentTarget.src !== eventCulturalImg) {
-                          e.currentTarget.src = eventCulturalImg;
-                        }
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = eventCulturalImg;
                       }}
                       className='w-full h-full object-cover'
                     />
