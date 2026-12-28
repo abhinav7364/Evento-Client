@@ -91,8 +91,9 @@ export default function PublicLayout() {
   const role = localStorage.getItem('role') ?? auth.role;
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];
 
-  const isFestsActive = location.pathname === '/' && location.hash === '#upcoming-fests';
-  const isHomeActive = location.pathname === '/' && !isFestsActive;
+  const isFestsActive =
+    location.pathname === '/fests' || location.pathname.startsWith('/fests/');
+  const isHomeActive = location.pathname === '/';
   const isEventsActive =
     location.pathname === '/events' ||
     location.pathname.startsWith('/events/') ||
@@ -144,13 +145,6 @@ export default function PublicLayout() {
     }`;
 
   const closeMobileMenu = () => setOpenMenuPath(null);
-
-  const handleFestsClick = () => {
-    closeMobileMenu();
-    if (location.pathname === '/') {
-      document.getElementById('upcoming-fests')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -216,10 +210,9 @@ export default function PublicLayout() {
                 ref={(el) => {
                   navItemRefs.current.fests = el;
                 }}
-                to='/#upcoming-fests'
+                to='/fests'
                 aria-current={isFestsActive ? 'page' : undefined}
                 className={navLinkClass(isFestsActive)}
-                onClick={handleFestsClick}
               >
                 Fests
               </Link>
@@ -350,10 +343,10 @@ export default function PublicLayout() {
                 Events
               </Link>
               <Link
-                to='/#upcoming-fests'
+                to='/fests'
                 aria-current={isFestsActive ? 'page' : undefined}
                 className={navLinkClass(isFestsActive, true)}
-                onClick={handleFestsClick}
+                onClick={closeMobileMenu}
               >
                 Fests
               </Link>
@@ -443,10 +436,9 @@ export default function PublicLayout() {
                   Events
                 </Link>
                 <Link
-                  to='/#upcoming-fests'
+                  to='/fests'
                   aria-current={isFestsActive ? 'page' : undefined}
                   className={footerLinkClass(isFestsActive)}
-                  onClick={handleFestsClick}
                 >
                   Fests
                 </Link>

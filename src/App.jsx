@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -16,6 +15,7 @@ import Home from './Pages/Home';
 // Public pages
 import PublicHome from './Pages/public/PublicHome';
 import ExploreEvents from './Pages/public/ExploreEvents';
+import ExploreFests from './Pages/public/ExploreFests';
 import PublicEventDetails from './Pages/public/PublicEventDetails';
 import CollegeProfile from './Pages/public/CollegeProfile';
 import RegisterCollege from './Pages/public/RegisterCollege';
@@ -68,6 +68,7 @@ export default function App() {
             <Route path='/explore' element={<ExploreEvents />} />
             <Route path='/events' element={<ExploreEvents />} />
             <Route path='/events/:id' element={<PublicEventDetails />} />
+            <Route path='/fests' element={<ExploreFests />} />
             <Route path='/colleges/:id' element={<CollegeProfile />} />
             <Route path='/register-college' element={<RegisterCollege />} />
           </Route>

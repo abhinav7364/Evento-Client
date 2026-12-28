@@ -343,6 +343,15 @@ export default function PublicHome() {
               Flagship multi-event fests hosted by verified colleges.
             </p>
           </div>
+          {stats.festsCount > 3 && (
+            <Link
+              to='/fests'
+              className='inline-flex items-center gap-1.5 text-sm font-bold text-[#101010] underline decoration-[#27C77B] decoration-2 underline-offset-4 hover:opacity-80'
+            >
+              <span>View All Fests</span>
+              <ArrowRight size={15} />
+            </Link>
+          )}
         </div>
 
         {!loading && fests.length === 0 ? (
@@ -368,10 +377,9 @@ export default function PublicHome() {
           </div>
         ) : (
           <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-            {fests.map((fest, index) => {
-              const festDetailsLink = fest.college?._id
-                ? `/colleges/${fest.college._id}`
-                : '/events';
+            {fests.slice(0, 3).map((fest) => {
+              const collegeLink = fest.college?._id ? `/colleges/${fest.college._id}` : '/colleges';
+              const festImage = fest.banner || eventCulturalImg;
 
               return (
                 <article
@@ -380,7 +388,7 @@ export default function PublicHome() {
                 >
                   <div className='h-44 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'>
                     <img
-                      src={FALLBACK_EVENT_IMAGES[index % FALLBACK_EVENT_IMAGES.length]}
+                      src={festImage}
                       alt={fest.title}
                       className='w-full h-full object-cover'
                     />
@@ -403,7 +411,7 @@ export default function PublicHome() {
                             {new Date(fest.endDate).toLocaleDateString()}
                           </span>
                         </div>
-                        {fest.college && (
+                        {fest.college?.name && (
                           <div className='flex items-center gap-2'>
                             <Building2 size={14} className='shrink-0 text-[#101010]/70' />
                             <span className='font-medium truncate'>{fest.college.name}</span>
@@ -414,10 +422,10 @@ export default function PublicHome() {
 
                     <div className='pt-2'>
                       <Link
-                        to={festDetailsLink}
+                        to={collegeLink}
                         className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
                       >
-                        <span>View Details</span>
+                        <span>View College</span>
                         <ArrowRight size={15} />
                       </Link>
                     </div>
