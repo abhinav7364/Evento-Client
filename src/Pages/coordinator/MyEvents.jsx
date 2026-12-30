@@ -100,11 +100,10 @@ export default function MyEvents() {
                 >
                   <div className='space-y-2.5'>
                     <span
-                      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
-                        isPublished
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                      }`}
+                      className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${isPublished
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
                     >
                       {ev.status || 'draft'}
                     </span>
