@@ -44,7 +44,7 @@ export default function Login() {
 
       setAccessToken(data.accesstoken, data.role);
 
-      navigate(ROLE_HOME_ROUTES[data.role] || '/home');
+      navigate(ROLE_HOME_ROUTES[data.role] || '/home', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
