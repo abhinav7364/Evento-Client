@@ -1,15 +1,27 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4400/api').replace(/\/$/, '');
 
 let inMemoryAccessToken = null;
+let authVersion = 0;
 let refreshPromise = null;
 let sessionRestorePromise = null;
 
+/**
+ * Safely decodes the role claim from a Base64URL-encoded JWT payload.
+ */
 function decodeRoleFromToken(token) {
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return null;
+
   try {
-    const payload = token.split('.')[1];
-    if (!payload) return null;
-    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-    return decoded.role || null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padding = (4 - (base64.length % 4)) % 4;
+    const padded = base64 + '='.repeat(padding);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    const decoded = JSON.parse(json);
+    return typeof decoded?.role === 'string' && decoded.role ? decoded.role : null;
   } catch {
     return null;
   }
@@ -23,9 +35,10 @@ export function getAccessToken() {
 }
 
 /**
- * Stores the JWT access token in memory and syncs non-sensitive role state.
+ * Stores the JWT access token in memory, bumps the session version, and syncs role metadata.
  */
 export function setAccessToken(token, role) {
+  authVersion += 1;
   inMemoryAccessToken = token || null;
   localStorage.removeItem('accesstoken');
   localStorage.removeItem('refreshtoken');
@@ -39,9 +52,10 @@ export function setAccessToken(token, role) {
 }
 
 /**
- * Clears in-memory and local authentication metadata.
+ * Clears in-memory token and local metadata, and bumps the session version.
  */
 export function clearAuthSession() {
+  authVersion += 1;
   inMemoryAccessToken = null;
   localStorage.removeItem('accesstoken');
   localStorage.removeItem('refreshtoken');
@@ -51,9 +65,12 @@ export function clearAuthSession() {
 
 /**
  * Performs a single-flight refresh request using the HttpOnly refresh cookie.
+ * Ignores stale results if login or logout changed authVersion while the request was in flight.
  */
 export async function refreshAccessToken() {
   if (!refreshPromise) {
+    const versionAtStart = authVersion;
+
     refreshPromise = (async () => {
       try {
         const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
@@ -61,11 +78,19 @@ export async function refreshAccessToken() {
           credentials: 'include',
         });
 
+        if (authVersion !== versionAtStart) {
+          return inMemoryAccessToken;
+        }
+
         if (!refreshRes.ok) {
           return null;
         }
 
         const refreshData = await refreshRes.json().catch(() => ({}));
+        if (authVersion !== versionAtStart) {
+          return inMemoryAccessToken;
+        }
+
         if (!refreshData.accesstoken) {
           return null;
         }
@@ -73,7 +98,7 @@ export async function refreshAccessToken() {
         setAccessToken(refreshData.accesstoken);
         return refreshData.accesstoken;
       } catch {
-        return null;
+        return authVersion !== versionAtStart ? inMemoryAccessToken : null;
       }
     })().finally(() => {
       refreshPromise = null;
@@ -85,7 +110,7 @@ export async function refreshAccessToken() {
 
 /**
  * Restores an authenticated session on page reload via the HttpOnly refresh cookie.
- * Does not redirect so public pages can still render cleanly for guests.
+ * Preserves any newer login/logout state if authVersion changed while restoration was pending.
  */
 export async function restoreSession() {
   if (inMemoryAccessToken) {
@@ -93,12 +118,23 @@ export async function restoreSession() {
   }
 
   if (!sessionRestorePromise) {
+    const versionAtStart = authVersion;
+
     sessionRestorePromise = (async () => {
       const token = await refreshAccessToken();
+
+      if (authVersion !== versionAtStart) {
+        return {
+          token: inMemoryAccessToken,
+          role: localStorage.getItem('role'),
+        };
+      }
+
       if (!token) {
         clearAuthSession();
         return { token: null, role: null };
       }
+
       return { token, role: localStorage.getItem('role') };
     })().finally(() => {
       sessionRestorePromise = null;
