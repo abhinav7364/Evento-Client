@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
-import { apiRequest, clearAuthSession, getAccessToken } from '../services/api';
+import { apiRequest, clearAuthSession } from '../services/api';
+import { useAuth } from '../context/useAuth';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -9,13 +10,6 @@ const ROLE_DASHBOARD_ROUTES = {
   collegeAdmin: '/college-admin/dashboard',
   platformAdmin: '/platform-admin/dashboard',
 };
-
-function readAuthFromStorage() {
-  return {
-    token: getAccessToken(),
-    role: localStorage.getItem('role'),
-  };
-}
 
 function EventoLogoMark({ className = 'w-7 h-7' }) {
   return (
@@ -53,29 +47,14 @@ function EventoLogoMark({ className = 'w-7 h-7' }) {
 
 export default function PublicLayout() {
   const [openMenuPath, setOpenMenuPath] = useState(null);
-  const [auth, setAuth] = useState(readAuthFromStorage);
   const [searchTerm, setSearchTerm] = useState('');
   const navItemRefs = useRef({});
   const indicatorRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated, role } = useAuth();
 
   const mobileMenuOpen = openMenuPath === location.pathname;
-
-  // Keep navbar auth state in sync across storage/tab changes and route transitions
-  useEffect(() => {
-    const syncAuth = () => {
-      setAuth(readAuthFromStorage());
-    };
-    window.addEventListener('storage', syncAuth);
-    window.addEventListener('focus', syncAuth);
-    window.addEventListener('auth-change', syncAuth);
-    return () => {
-      window.removeEventListener('storage', syncAuth);
-      window.removeEventListener('focus', syncAuth);
-      window.removeEventListener('auth-change', syncAuth);
-    };
-  }, []);
 
   // Close mobile menu when Escape is pressed
   useEffect(() => {
@@ -89,8 +68,6 @@ export default function PublicLayout() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const token = getAccessToken() ?? auth.token;
-  const role = localStorage.getItem('role') ?? auth.role;
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];
 
   const isFestsActive =
@@ -156,14 +133,13 @@ export default function PublicLayout() {
   };
 
   const handleLogout = async () => {
+    clearAuthSession();
+    setOpenMenuPath(null);
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
     } catch {
-      // Clear local session regardless of network outcome
+      // Local session is already cleared regardless of network outcome
     } finally {
-      clearAuthSession();
-      setAuth({ token: null, role: null });
-      setOpenMenuPath(null);
       navigate('/login');
     }
   };
@@ -251,7 +227,7 @@ export default function PublicLayout() {
               </form>
 
               <div className='flex items-center gap-3'>
-                {token && dashboardRoute ? (
+                {isAuthenticated && dashboardRoute ? (
                   <>
                     <Link
                       to={dashboardRoute}
@@ -361,7 +337,7 @@ export default function PublicLayout() {
             </nav>
 
             <div className='pt-3 border-t border-[#101010]/10 flex flex-col gap-2'>
-              {token && dashboardRoute ? (
+              {isAuthenticated && dashboardRoute ? (
                 <>
                   <Link
                     to={dashboardRoute}

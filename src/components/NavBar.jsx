@@ -1,6 +1,7 @@
 import styles from './NavBar.module.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiRequest, clearAuthSession, getAccessToken } from '../services/api';
+import { apiRequest, clearAuthSession } from '../services/api';
+import { useAuth } from '../context/useAuth';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -18,19 +19,18 @@ const ROLE_PROFILE_ROUTES = {
 
 export default function NavBar() {
   const navigate = useNavigate();
-  const token = getAccessToken();
-  const role = localStorage.getItem('role');
+  const { isAuthenticated, role } = useAuth();
 
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];
   const profileRoute = ROLE_PROFILE_ROUTES[role];
 
   const handleLogout = async () => {
+    clearAuthSession();
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
     } catch {
-      // Clear local session regardless of network outcome
+      // Local session is already cleared regardless of network outcome
     } finally {
-      clearAuthSession();
       navigate('/login');
     }
   };
@@ -50,7 +50,7 @@ export default function NavBar() {
           Explore
         </Link>
 
-        {token && profileRoute ? (
+        {isAuthenticated && profileRoute ? (
           <>
             {dashboardRoute && (
               <Link to={dashboardRoute} className={styles.home}>

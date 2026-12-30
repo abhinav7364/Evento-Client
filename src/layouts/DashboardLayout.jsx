@@ -9,13 +9,13 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
   const navigate = useNavigate();
 
   const handleLogout = async () => {
+    clearAuthSession();
+    setMobileOpen(false);
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
     } catch {
-      // Clear local session regardless of network outcome
+      // Local session is already cleared regardless of network outcome
     } finally {
-      clearAuthSession();
-      setMobileOpen(false);
       navigate('/login');
     }
   };
