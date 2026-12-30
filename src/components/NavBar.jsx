@@ -1,7 +1,6 @@
-import React from 'react';
 import styles from './NavBar.module.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiRequest } from '../services/api';
+import { apiRequest, clearAuthSession } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -31,9 +30,7 @@ export default function NavBar() {
     } catch {
       // Clear local session regardless of network outcome
     } finally {
-      localStorage.removeItem('accesstoken');
-      localStorage.removeItem('refreshtoken');
-      localStorage.removeItem('role');
+      clearAuthSession();
       navigate('/login');
     }
   };

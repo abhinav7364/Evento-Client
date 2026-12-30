@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
-import { apiRequest } from '../services/api';
+import { apiRequest, clearAuthSession } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -69,9 +69,11 @@ export default function PublicLayout() {
     };
     window.addEventListener('storage', syncAuth);
     window.addEventListener('focus', syncAuth);
+    window.addEventListener('auth-change', syncAuth);
     return () => {
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('auth-change', syncAuth);
     };
   }, []);
 
@@ -159,9 +161,7 @@ export default function PublicLayout() {
     } catch {
       // Clear local session regardless of network outcome
     } finally {
-      localStorage.removeItem('accesstoken');
-      localStorage.removeItem('refreshtoken');
-      localStorage.removeItem('role');
+      clearAuthSession();
       setAuth({ token: null, role: null });
       setOpenMenuPath(null);
       navigate('/login');

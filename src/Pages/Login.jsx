@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { apiRequest } from '../services/api';
@@ -43,12 +43,11 @@ export default function Login() {
       });
 
       localStorage.setItem('accesstoken', data.accesstoken);
-      if (data.refreshtoken) {
-        localStorage.setItem('refreshtoken', data.refreshtoken);
-      }
+      localStorage.removeItem('refreshtoken');
       if (data.role) {
         localStorage.setItem('role', data.role);
       }
+      window.dispatchEvent(new Event('auth-change'));
 
       navigate(ROLE_HOME_ROUTES[data.role] || '/home');
     } catch (err) {

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Sparkles, X } from 'lucide-react';
-import { apiRequest } from '../services/api';
+import { apiRequest, clearAuthSession } from '../services/api';
 
 export default function DashboardLayout({ title, roleLabel, navItems = [], children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -14,9 +14,7 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
     } catch {
       // Clear local session regardless of network outcome
     } finally {
-      localStorage.removeItem('accesstoken');
-      localStorage.removeItem('refreshtoken');
-      localStorage.removeItem('role');
+      clearAuthSession();
       setMobileOpen(false);
       navigate('/login');
     }
