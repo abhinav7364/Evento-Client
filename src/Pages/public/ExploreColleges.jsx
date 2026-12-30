@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
-  BadgeCheck,
   Building2,
   MapPin,
   RefreshCw,
@@ -193,9 +192,6 @@ export default function ExploreColleges() {
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
           {filteredColleges.map((col) => {
             const showLogo = Boolean(col.logo) && !failedLogos[col._id];
-            const isVerified = Boolean(
-              col.isVerified === true || col.verified === true || col.status === 'verified'
-            );
 
             return (
               <article
@@ -217,17 +213,9 @@ export default function ExploreColleges() {
                   )}
 
                   <div className='min-w-0 flex-1 space-y-1.5'>
-                    <div className='flex items-start justify-between gap-2'>
-                      <h2 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
-                        {col.name}
-                      </h2>
-                      {isVerified && (
-                        <span className='inline-flex items-center gap-1 rounded-md bg-[#27C77B]/20 border border-[#101010]/15 px-2 py-0.5 text-[11px] font-bold text-[#101010] shrink-0'>
-                          <BadgeCheck size={12} />
-                          <span>Verified</span>
-                        </span>
-                      )}
-                    </div>
+                    <h2 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
+                      {col.name}
+                    </h2>
 
                     <p className='text-sm text-[#101010]/70 flex items-start gap-1.5'>
                       <MapPin size={14} className='shrink-0 mt-0.5 text-[#101010]/60' />
