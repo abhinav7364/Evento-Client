@@ -1,6 +1,6 @@
 import styles from './NavBar.module.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiRequest, clearAuthSession } from '../services/api';
+import { apiRequest, clearAuthSession, getAccessToken } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -18,7 +18,7 @@ const ROLE_PROFILE_ROUTES = {
 
 export default function NavBar() {
   const navigate = useNavigate();
-  const token = localStorage.getItem('accesstoken');
+  const token = getAccessToken();
   const role = localStorage.getItem('role');
 
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];

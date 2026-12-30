@@ -1,11 +1,48 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4400/api').replace(/\/$/, '');
 
+let inMemoryAccessToken = null;
 let refreshPromise = null;
+let sessionRestorePromise = null;
+
+function decodeRoleFromToken(token) {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return null;
+    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return decoded.role || null;
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Clears local authentication metadata (refresh tokens live solely in HttpOnly cookies).
+ * Returns the current in-memory JWT access token (never stored in localStorage).
+ */
+export function getAccessToken() {
+  return inMemoryAccessToken;
+}
+
+/**
+ * Stores the JWT access token in memory and syncs non-sensitive role state.
+ */
+export function setAccessToken(token, role) {
+  inMemoryAccessToken = token || null;
+  localStorage.removeItem('accesstoken');
+  localStorage.removeItem('refreshtoken');
+
+  const resolvedRole = role || (token ? decodeRoleFromToken(token) : null);
+  if (resolvedRole) {
+    localStorage.setItem('role', resolvedRole);
+  }
+
+  window.dispatchEvent(new Event('auth-change'));
+}
+
+/**
+ * Clears in-memory and local authentication metadata.
  */
 export function clearAuthSession() {
+  inMemoryAccessToken = null;
   localStorage.removeItem('accesstoken');
   localStorage.removeItem('refreshtoken');
   localStorage.removeItem('role');
@@ -15,7 +52,7 @@ export function clearAuthSession() {
 /**
  * Performs a single-flight refresh request using the HttpOnly refresh cookie.
  */
-async function refreshAccessToken() {
+export async function refreshAccessToken() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
@@ -33,8 +70,7 @@ async function refreshAccessToken() {
           return null;
         }
 
-        localStorage.setItem('accesstoken', refreshData.accesstoken);
-        window.dispatchEvent(new Event('auth-change'));
+        setAccessToken(refreshData.accesstoken);
         return refreshData.accesstoken;
       } catch {
         return null;
@@ -48,11 +84,36 @@ async function refreshAccessToken() {
 }
 
 /**
- * Wrapper around fetch that attaches the Bearer access token, sends HttpOnly cookies,
+ * Restores an authenticated session on page reload via the HttpOnly refresh cookie.
+ * Does not redirect so public pages can still render cleanly for guests.
+ */
+export async function restoreSession() {
+  if (inMemoryAccessToken) {
+    return { token: inMemoryAccessToken, role: localStorage.getItem('role') };
+  }
+
+  if (!sessionRestorePromise) {
+    sessionRestorePromise = (async () => {
+      const token = await refreshAccessToken();
+      if (!token) {
+        clearAuthSession();
+        return { token: null, role: null };
+      }
+      return { token, role: localStorage.getItem('role') };
+    })().finally(() => {
+      sessionRestorePromise = null;
+    });
+  }
+
+  return sessionRestorePromise;
+}
+
+/**
+ * Wrapper around fetch that attaches the in-memory Bearer access token, sends HttpOnly cookies,
  * performs a single shared silent refresh on 401, and clears auth + redirects on refresh failure.
  */
 export async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem('accesstoken');
+  const token = getAccessToken();
   const isFormData = options.body instanceof FormData;
 
   const headers = {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
-import { apiRequest } from '../services/api';
+import { apiRequest, setAccessToken } from '../services/api';
 
 const ROLE_HOME_ROUTES = {
   student: '/student/dashboard',
@@ -42,12 +42,7 @@ export default function Login() {
         }),
       });
 
-      localStorage.setItem('accesstoken', data.accesstoken);
-      localStorage.removeItem('refreshtoken');
-      if (data.role) {
-        localStorage.setItem('role', data.role);
-      }
-      window.dispatchEvent(new Event('auth-change'));
+      setAccessToken(data.accesstoken, data.role);
 
       navigate(ROLE_HOME_ROUTES[data.role] || '/home');
     } catch (err) {

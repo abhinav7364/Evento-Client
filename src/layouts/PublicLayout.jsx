@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
-import { apiRequest, clearAuthSession } from '../services/api';
+import { apiRequest, clearAuthSession, getAccessToken } from '../services/api';
 
 const ROLE_DASHBOARD_ROUTES = {
   student: '/student/dashboard',
@@ -12,7 +12,7 @@ const ROLE_DASHBOARD_ROUTES = {
 
 function readAuthFromStorage() {
   return {
-    token: localStorage.getItem('accesstoken'),
+    token: getAccessToken(),
     role: localStorage.getItem('role'),
   };
 }
@@ -89,7 +89,7 @@ export default function PublicLayout() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const token = localStorage.getItem('accesstoken') ?? auth.token;
+  const token = getAccessToken() ?? auth.token;
   const role = localStorage.getItem('role') ?? auth.role;
   const dashboardRoute = ROLE_DASHBOARD_ROUTES[role];
 

@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import NavBar from './NavBar';
-import { apiRequest } from '../services/api';
+import { apiRequest, getAccessToken } from '../services/api';
 
 export default function EventRegister() {
 
@@ -22,7 +22,7 @@ export default function EventRegister() {
         e.preventDefault();
 
         // Get access token
-        const token = localStorage.getItem("accesstoken");
+        const token = getAccessToken();
 
         if (!token) {
             alert("Please login first");

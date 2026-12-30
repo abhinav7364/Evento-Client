@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 import ProtectedRoute from './routes/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
 import PublicLayout from './layouts/PublicLayout';
 import AuthLayout from './layouts/AuthLayout';
 
@@ -60,8 +61,9 @@ import AccountProfile from './Pages/AccountProfile';
 
 export default function App() {
   return (
-    <div>
-      <BrowserRouter>
+    <AuthProvider>
+      <div>
+        <BrowserRouter>
         <Routes>
           {/* Public */}
           <Route element={<PublicLayout />}>
@@ -293,6 +295,7 @@ export default function App() {
           <Route path='/coordinator/events/:id' element={<EventDetails />} />
         </Routes>
       </BrowserRouter>
-    </div>
+      </div>
+    </AuthProvider>
   );
 }
