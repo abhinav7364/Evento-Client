@@ -26,7 +26,7 @@ const INITIAL_FILTERS = {
   search: '',
   college: '',
   category: '',
-  location: '',
+  area: '',
   date: '',
   participationType: '',
   isPaid: '',
@@ -65,7 +65,7 @@ export default function ExploreEvents() {
       if (activeFilters.search.trim()) params.set('search', activeFilters.search.trim());
       if (activeFilters.college) params.set('college', activeFilters.college);
       if (activeFilters.category.trim()) params.set('category', activeFilters.category.trim());
-      if (activeFilters.location.trim()) params.set('location', activeFilters.location.trim());
+      if (activeFilters.area.trim()) params.set('area', activeFilters.area.trim());
       if (activeFilters.date) params.set('date', activeFilters.date);
       if (activeFilters.participationType) {
         params.set('participationType', activeFilters.participationType);
@@ -160,7 +160,7 @@ export default function ExploreEvents() {
       chips.push({ key: 'college', label: `College: ${col?.name || 'Selected'}` });
     }
     if (appliedFilters.category) chips.push({ key: 'category', label: `Category: ${appliedFilters.category}` });
-    if (appliedFilters.location) chips.push({ key: 'location', label: `Venue: ${appliedFilters.location}` });
+    if (appliedFilters.area) chips.push({ key: 'area', label: `Area: ${appliedFilters.area}` });
     if (appliedFilters.date) chips.push({ key: 'date', label: `Date: ${appliedFilters.date}` });
     if (appliedFilters.participationType) {
       chips.push({ key: 'participationType', label: `Type: ${appliedFilters.participationType}` });
@@ -211,7 +211,7 @@ export default function ExploreEvents() {
                 type='text'
                 name='search'
                 value={filters.search}
-                placeholder='Search events...'
+                placeholder='Search events, activities, skills, fests...'
                 onChange={handleFilterChange}
                 className='w-full h-10 rounded-lg border border-[#101010]/15 bg-[#F7F7F5] pl-9 pr-3 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors'
               />
@@ -247,21 +247,6 @@ export default function ExploreEvents() {
               showMobileFilters ? 'grid' : 'hidden'
             } lg:flex lg:flex-wrap xl:flex-nowrap grid-cols-1 sm:grid-cols-2 items-center gap-2`}
           >
-            <select
-              aria-label='College'
-              name='college'
-              value={filters.college}
-              onChange={handleFilterChange}
-              className={`${getFilterControlClass(Boolean(filters.college))} lg:max-w-[165px]`}
-            >
-              <option value=''>College</option>
-              {colleges.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-
             <input
               aria-label='Date'
               type='date'
@@ -269,6 +254,16 @@ export default function ExploreEvents() {
               value={filters.date}
               onChange={handleFilterChange}
               className={getFilterControlClass(Boolean(filters.date))}
+            />
+
+            <input
+              aria-label='Area'
+              type='text'
+              name='area'
+              value={filters.area}
+              placeholder='Enter college area'
+              onChange={handleFilterChange}
+              className={`${getFilterControlClass(Boolean(filters.area.trim()))} lg:w-44`}
             />
 
             <select
@@ -284,18 +279,6 @@ export default function ExploreEvents() {
               <option value='both'>Both</option>
             </select>
 
-            <select
-              aria-label='Pricing'
-              name='isPaid'
-              value={filters.isPaid}
-              onChange={handleFilterChange}
-              className={getFilterControlClass(filters.isPaid !== '')}
-            >
-              <option value=''>Pricing</option>
-              <option value='false'>Free</option>
-              <option value='true'>Paid</option>
-            </select>
-
             <button
               type='button'
               onClick={() => setShowMoreFilters((prev) => !prev)}
@@ -304,7 +287,7 @@ export default function ExploreEvents() {
             >
               <SlidersHorizontal size={14} />
               <span>More</span>
-              {(filters.category || filters.location) && (
+              {(filters.college || filters.category || filters.isPaid !== '') && (
                 <span className='w-2 h-2 rounded-full bg-[#FFDF38] border border-[#101010]' />
               )}
               {showMoreFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -330,13 +313,36 @@ export default function ExploreEvents() {
           </div>
         </div>
 
-        {/* Expandable Additional Filters (Category & Location/Venue) */}
+        {/* Expandable Additional Filters (College, Category & Pricing) */}
         {showMoreFilters && (
           <div
             className={`pt-3.5 px-3 pb-3 rounded-xl border border-[#101010]/10 bg-[#F7F7F5]/60 ${
               showMobileFilters ? 'grid' : 'hidden'
-            } lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end`}
+            } lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end`}
           >
+            <div>
+              <label
+                htmlFor='filter-college'
+                className='block text-xs font-semibold text-text-muted mb-1'
+              >
+                College
+              </label>
+              <select
+                id='filter-college'
+                name='college'
+                value={filters.college}
+                onChange={handleFilterChange}
+                className={`w-full ${getFilterControlClass(Boolean(filters.college))}`}
+              >
+                <option value=''>All Colleges</option>
+                {colleges.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label
                 htmlFor='filter-category'
@@ -357,20 +363,22 @@ export default function ExploreEvents() {
 
             <div>
               <label
-                htmlFor='filter-location'
+                htmlFor='filter-pricing'
                 className='block text-xs font-semibold text-text-muted mb-1'
               >
-                Location / Venue
+                Pricing
               </label>
-              <input
-                id='filter-location'
-                type='text'
-                name='location'
-                value={filters.location}
-                placeholder='e.g. Main Hall'
+              <select
+                id='filter-pricing'
+                name='isPaid'
+                value={filters.isPaid}
                 onChange={handleFilterChange}
-                className={`w-full ${getFilterControlClass(Boolean(filters.location.trim()))}`}
-              />
+                className={`w-full ${getFilterControlClass(filters.isPaid !== '')}`}
+              >
+                <option value=''>All Pricing</option>
+                <option value='false'>Free</option>
+                <option value='true'>Paid</option>
+              </select>
             </div>
 
             <div className='flex items-center'>
