@@ -26,6 +26,18 @@ export function validateEventForm(formData) {
   if (!formData.venue.trim()) return 'Event venue is required.';
   if (!formData.date) return 'Event date is required.';
 
+  if (formData.registrationOpenDate && formData.date) {
+    if (formData.registrationOpenDate > formData.date) {
+      return 'Registration open date must be on or before the event date.';
+    }
+  }
+
+  if (formData.registrationCloseDate && formData.date) {
+    if (formData.registrationCloseDate > formData.date) {
+      return 'Registration close date must be on or before the event date.';
+    }
+  }
+
   if (formData.registrationOpenDate && formData.registrationCloseDate) {
     if (formData.registrationCloseDate < formData.registrationOpenDate) {
       return 'Registration close date must be on or after registration open date.';
@@ -115,4 +127,27 @@ export function buildEventFormData(formData, bannerFile, { includeFest = false }
   }
 
   return payload;
+}
+
+export function buildEventJsonPayload(formData) {
+  const isTeamSupported =
+    formData.participationType === 'team' || formData.participationType === 'both';
+
+  return {
+    title: formData.title.trim(),
+    venue: formData.venue.trim(),
+    date: formData.date,
+    time: formData.time.trim(),
+    description: formData.description.trim(),
+    category: formData.category.trim() || 'General',
+    participationType: formData.participationType,
+    isPaid: Boolean(formData.isPaid),
+    fee: formData.isPaid ? Number(formData.fee) : 0,
+    registrationOpenDate: formData.registrationOpenDate || null,
+    registrationCloseDate: formData.registrationCloseDate || null,
+    minTeamSize: isTeamSupported ? Number(formData.minTeamSize) : 1,
+    maxTeamSize: isTeamSupported ? Number(formData.maxTeamSize) : 1,
+    maxParticipants: formData.maxParticipants !== '' ? Number(formData.maxParticipants) : null,
+    maxTeams: formData.maxTeams !== '' ? Number(formData.maxTeams) : null,
+  };
 }

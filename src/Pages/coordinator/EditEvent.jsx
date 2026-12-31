@@ -6,6 +6,7 @@ import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
 import { apiRequest } from '../../services/api';
 import {
   buildEventFormData,
+  buildEventJsonPayload,
   EVENT_INPUT_CLASS,
   toDateInputValue,
   validateEventBannerFile,
@@ -32,6 +33,8 @@ export default function EditEvent() {
     isPaid: false,
     fee: '',
   });
+  const [festTitle, setFestTitle] = useState('');
+  const [originalCaps, setOriginalCaps] = useState({ maxParticipants: null, maxTeams: null });
   const [existingBanner, setExistingBanner] = useState('');
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState('');
@@ -60,6 +63,11 @@ export default function EditEvent() {
           maxTeams: ev.maxTeams ?? '',
           isPaid: Boolean(ev.isPaid),
           fee: ev.isPaid ? (ev.fee ?? '') : '',
+        });
+        setFestTitle(ev.fest?.title || '');
+        setOriginalCaps({
+          maxParticipants: ev.maxParticipants ?? null,
+          maxTeams: ev.maxTeams ?? null,
         });
         setExistingBanner(ev.banner || '');
       } catch (err) {
@@ -115,11 +123,29 @@ export default function EditEvent() {
 
     setSaving(true);
     try {
-      const payload = buildEventFormData(formData, bannerFile);
-      await apiRequest(`/events/coordinator/events/${id}`, {
-        method: 'PUT',
-        body: payload,
-      });
+      if (bannerFile) {
+        const clearedExistingCap =
+          (originalCaps.maxParticipants !== null && formData.maxParticipants === '') ||
+          (originalCaps.maxTeams !== null && formData.maxTeams === '');
+
+        if (clearedExistingCap) {
+          await apiRequest(`/events/coordinator/events/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(buildEventJsonPayload(formData)),
+          });
+        }
+
+        const payload = buildEventFormData(formData, bannerFile);
+        await apiRequest(`/events/coordinator/events/${id}`, {
+          method: 'PUT',
+          body: payload,
+        });
+      } else {
+        await apiRequest(`/events/coordinator/events/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(buildEventJsonPayload(formData)),
+        });
+      }
       navigate('/coordinator/events');
     } catch (err) {
       setError(err.message);
@@ -226,7 +252,7 @@ export default function EditEvent() {
                 />
               </div>
 
-              <div className='sm:col-span-2'>
+              <div>
                 <label
                   htmlFor='edit-category'
                   className='block text-sm font-medium text-text mb-1.5'
@@ -240,6 +266,19 @@ export default function EditEvent() {
                   onChange={handleChange}
                   placeholder='e.g. Tech, Cultural, Sports'
                   className={EVENT_INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor='edit-fest' className='block text-sm font-medium text-text mb-1.5'>
+                  Fest Association
+                </label>
+                <input
+                  id='edit-fest'
+                  value={festTitle || 'Standalone Event'}
+                  readOnly
+                  disabled
+                  className={`${EVENT_INPUT_CLASS} bg-bg/70 text-text-muted cursor-not-allowed`}
                 />
               </div>
 
