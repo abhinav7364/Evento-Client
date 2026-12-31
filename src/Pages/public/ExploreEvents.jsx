@@ -207,7 +207,7 @@ export default function ExploreEvents() {
 
             <button
               type='submit'
-              className='lg:hidden inline-flex items-center justify-center h-10 rounded-lg bg-primary px-3.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs shrink-0'
+              className='lg:hidden inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-3.5 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs shrink-0'
             >
               Search
             </button>
@@ -300,7 +300,7 @@ export default function ExploreEvents() {
 
             <button
               type='submit'
-              className='hidden lg:inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs whitespace-nowrap'
+              className='hidden lg:inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs whitespace-nowrap'
             >
               <span>Search</span>
             </button>
@@ -364,7 +364,7 @@ export default function ExploreEvents() {
             <div className='flex gap-2'>
               <button
                 type='submit'
-                className='inline-flex items-center justify-center h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+                className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
               >
                 Apply Filters
               </button>
@@ -437,10 +437,10 @@ export default function ExploreEvents() {
               onClick={() => setViewMode('grid')}
               title='Grid view'
               aria-label='Grid view'
-              className={`px-2.5 flex items-center justify-center transition-colors ${
+              className={`px-2.5 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-primary text-white'
-                  : 'bg-surface text-text-muted hover:text-primary'
+                  ? 'bg-[#A78BFA] text-[#101010]'
+                  : 'bg-surface text-text-muted hover:text-[#101010]'
               }`}
             >
               <LayoutGrid size={16} />
@@ -450,10 +450,10 @@ export default function ExploreEvents() {
               onClick={() => setViewMode('list')}
               title='List view'
               aria-label='List view'
-              className={`px-2.5 flex items-center justify-center transition-colors ${
+              className={`px-2.5 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-primary text-white'
-                  : 'bg-surface text-text-muted hover:text-primary'
+                  ? 'bg-[#A78BFA] text-[#101010]'
+                  : 'bg-surface text-text-muted hover:text-[#101010]'
               }`}
             >
               <List size={16} />
@@ -634,7 +634,7 @@ export default function ExploreEvents() {
                   <div className='pt-3 border-t border-border flex justify-end'>
                     <Link
                       to={`/events/${ev._id}`}
-                      className='inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark transition-colors'
+                      className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 py-2 text-xs font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors'
                     >
                       <span>View Details</span>
                       <ArrowRight size={14} />
