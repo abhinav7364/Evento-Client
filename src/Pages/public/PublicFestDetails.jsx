@@ -318,6 +318,10 @@ export default function PublicFestDetails() {
                       <img
                         src={ev.banner}
                         alt={ev.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = eventCulturalImg;
+                        }}
                         className='w-full h-full object-cover'
                       />
                     ) : (
