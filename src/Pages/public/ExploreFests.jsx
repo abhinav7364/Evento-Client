@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Building2, Calendar, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, Building2, Calendar, MapPin, RefreshCw } from 'lucide-react';
 import { apiRequest } from '../../services/api';
 import eventCulturalImg from '../../assets/event-cultural.jpg';
 
@@ -173,16 +173,28 @@ export default function ExploreFests() {
                 </div>
 
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
-                  <div className='space-y-2'>
+                  <div className='space-y-2.5'>
                     <h2 className='text-lg font-bold text-[#101010] line-clamp-2'>
                       {fest.title}
                     </h2>
+
+                    {fest.description && (
+                      <p className='text-sm text-[#101010]/70 line-clamp-2'>
+                        {fest.description}
+                      </p>
+                    )}
 
                     <div className='space-y-1.5 text-sm text-[#101010]/75'>
                       <div className='flex items-center gap-2'>
                         <Calendar size={14} className='shrink-0 text-[#101010]/70' />
                         <span>{formatFestDateRange(fest.startDate, fest.endDate)}</span>
                       </div>
+                      {fest.venue && (
+                        <div className='flex items-center gap-2'>
+                          <MapPin size={14} className='shrink-0 text-[#101010]/70' />
+                          <span className='truncate'>{fest.venue}</span>
+                        </div>
+                      )}
                       {fest.college?.name && (
                         <div className='flex items-center gap-2'>
                           <Building2 size={14} className='shrink-0 text-[#101010]/70' />
@@ -192,17 +204,24 @@ export default function ExploreFests() {
                     </div>
                   </div>
 
-                  {collegeId && (
-                    <div className='pt-2'>
+                  <div className='pt-2 flex flex-col gap-2'>
+                    <Link
+                      to={`/fests/${fest._id}`}
+                      className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] border border-[#101010] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
+                    >
+                      <span>View Fest Details</span>
+                      <ArrowRight size={15} />
+                    </Link>
+
+                    {collegeId && (
                       <Link
                         to={`/colleges/${collegeId}`}
-                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] border border-[#101010] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#101010] border border-[#101010]/20 hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
-                        <span>View College</span>
-                        <ArrowRight size={15} />
+                        <span>View College Profile</span>
                       </Link>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </article>
             );

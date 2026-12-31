@@ -18,6 +18,7 @@ import Home from './Pages/Home';
 import PublicHome from './Pages/public/PublicHome';
 import ExploreEvents from './Pages/public/ExploreEvents';
 import ExploreFests from './Pages/public/ExploreFests';
+import PublicFestDetails from './Pages/public/PublicFestDetails';
 import ExploreColleges from './Pages/public/ExploreColleges';
 import PublicEventDetails from './Pages/public/PublicEventDetails';
 import CollegeProfile from './Pages/public/CollegeProfile';
@@ -73,6 +74,7 @@ export default function App() {
             <Route path='/events' element={<ExploreEvents />} />
             <Route path='/events/:id' element={<PublicEventDetails />} />
             <Route path='/fests' element={<ExploreFests />} />
+            <Route path='/fests/:id' element={<PublicFestDetails />} />
             <Route path='/colleges' element={<ExploreColleges />} />
             <Route path='/colleges/:id' element={<CollegeProfile />} />
             <Route path='/register-college' element={<RegisterCollege />} />
