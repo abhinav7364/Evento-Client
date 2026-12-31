@@ -171,6 +171,11 @@ export default function ExploreEvents() {
     return chips;
   }, [appliedFilters, colleges]);
 
+  const hasAnyFilterOrSort =
+    activeChipList.length > 0 ||
+    Object.values(filters).some((val) => String(val).trim() !== '') ||
+    sortBy !== 'dateAsc';
+
   return (
     <div className='space-y-4'>
       {/* 1. Compact Page Header */}
@@ -192,9 +197,9 @@ export default function ExploreEvents() {
       <form
         onSubmit={handleSearch}
         aria-label='Event filters'
-        className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3 shadow-xs space-y-3'
+        className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3.5 sm:p-4 shadow-xs space-y-3'
       >
-        <div className='flex flex-col lg:flex-row lg:items-center gap-2'>
+        <div className='flex flex-col lg:flex-row lg:items-center gap-2.5'>
           {/* Search Input + Mobile Search & Filters Toggle */}
           <div className='flex items-center gap-2 flex-1 min-w-0'>
             <div className='relative flex-1 min-w-0'>
@@ -312,7 +317,7 @@ export default function ExploreEvents() {
               <span>Search</span>
             </button>
 
-            {activeChipList.length > 0 && (
+            {hasAnyFilterOrSort && (
               <button
                 type='button'
                 onClick={handleReset}
@@ -328,7 +333,7 @@ export default function ExploreEvents() {
         {/* Expandable Additional Filters (Category & Location/Venue) */}
         {showMoreFilters && (
           <div
-            className={`pt-3 border-t border-border ${
+            className={`pt-3.5 px-3 pb-3 rounded-xl border border-[#101010]/10 bg-[#F7F7F5]/60 ${
               showMobileFilters ? 'grid' : 'hidden'
             } lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end`}
           >
@@ -368,19 +373,12 @@ export default function ExploreEvents() {
               />
             </div>
 
-            <div className='flex gap-2'>
+            <div className='flex items-center'>
               <button
                 type='submit'
                 className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#101010] px-4 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
               >
                 Apply Filters
-              </button>
-              <button
-                type='button'
-                onClick={handleReset}
-                className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-4 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] transition-colors'
-              >
-                Reset
               </button>
             </div>
           </div>
