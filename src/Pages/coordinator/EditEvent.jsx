@@ -34,7 +34,6 @@ export default function EditEvent() {
     fee: '',
   });
   const [festTitle, setFestTitle] = useState('');
-  const [originalCaps, setOriginalCaps] = useState({ maxParticipants: null, maxTeams: null });
   const [existingBanner, setExistingBanner] = useState('');
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState('');
@@ -65,10 +64,6 @@ export default function EditEvent() {
           fee: ev.isPaid ? (ev.fee ?? '') : '',
         });
         setFestTitle(ev.fest?.title || '');
-        setOriginalCaps({
-          maxParticipants: ev.maxParticipants ?? null,
-          maxTeams: ev.maxTeams ?? null,
-        });
         setExistingBanner(ev.banner || '');
       } catch (err) {
         setError(err.message);
@@ -123,29 +118,12 @@ export default function EditEvent() {
 
     setSaving(true);
     try {
-      if (bannerFile) {
-        const clearedExistingCap =
-          (originalCaps.maxParticipants !== null && formData.maxParticipants === '') ||
-          (originalCaps.maxTeams !== null && formData.maxTeams === '');
-
-        if (clearedExistingCap) {
-          await apiRequest(`/events/coordinator/events/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify(buildEventJsonPayload(formData)),
-          });
-        }
-
-        const payload = buildEventFormData(formData, bannerFile);
-        await apiRequest(`/events/coordinator/events/${id}`, {
-          method: 'PUT',
-          body: payload,
-        });
-      } else {
-        await apiRequest(`/events/coordinator/events/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify(buildEventJsonPayload(formData)),
-        });
-      }
+      await apiRequest(`/events/coordinator/events/${id}`, {
+        method: 'PUT',
+        body: bannerFile
+          ? buildEventFormData(formData, bannerFile)
+          : JSON.stringify(buildEventJsonPayload(formData)),
+      });
       navigate('/coordinator/events');
     } catch (err) {
       setError(err.message);
@@ -390,26 +368,26 @@ export default function EditEvent() {
                       className={EVENT_INPUT_CLASS}
                     />
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor='edit-max-teams'
+                      className='block text-sm font-medium text-text mb-1.5'
+                    >
+                      Max Teams (optional)
+                    </label>
+                    <input
+                      id='edit-max-teams'
+                      type='number'
+                      min='1'
+                      name='maxTeams'
+                      value={formData.maxTeams}
+                      onChange={handleChange}
+                      className={EVENT_INPUT_CLASS}
+                    />
+                  </div>
                 </>
               )}
-
-              <div>
-                <label
-                  htmlFor='edit-max-teams'
-                  className='block text-sm font-medium text-text mb-1.5'
-                >
-                  Max Teams (optional)
-                </label>
-                <input
-                  id='edit-max-teams'
-                  type='number'
-                  min='1'
-                  name='maxTeams'
-                  value={formData.maxTeams}
-                  onChange={handleChange}
-                  className={EVENT_INPUT_CLASS}
-                />
-              </div>
 
               <div className='flex items-end pb-1'>
                 <label

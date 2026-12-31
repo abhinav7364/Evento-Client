@@ -348,26 +348,26 @@ export default function CreateEvent() {
                     className={EVENT_INPUT_CLASS}
                   />
                 </div>
+
+                <div>
+                  <label
+                    htmlFor='create-max-teams'
+                    className='block text-sm font-medium text-text mb-1.5'
+                  >
+                    Max Teams (optional)
+                  </label>
+                  <input
+                    id='create-max-teams'
+                    type='number'
+                    min='1'
+                    name='maxTeams'
+                    value={formData.maxTeams}
+                    onChange={handleChange}
+                    className={EVENT_INPUT_CLASS}
+                  />
+                </div>
               </>
             )}
-
-            <div>
-              <label
-                htmlFor='create-max-teams'
-                className='block text-sm font-medium text-text mb-1.5'
-              >
-                Max Teams (optional)
-              </label>
-              <input
-                id='create-max-teams'
-                type='number'
-                min='1'
-                name='maxTeams'
-                value={formData.maxTeams}
-                onChange={handleChange}
-                className={EVENT_INPUT_CLASS}
-              />
-            </div>
 
             <div className='flex items-end pb-1'>
               <label

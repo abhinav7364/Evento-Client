@@ -65,7 +65,7 @@ export function validateEventForm(formData) {
     }
   }
 
-  if (formData.maxTeams !== '') {
+  if (isTeamSupported && formData.maxTeams !== '') {
     const maxT = Number(formData.maxTeams);
     if (!Number.isInteger(maxT) || maxT < 1) {
       return 'Maximum teams must be a positive whole number.';
@@ -118,7 +118,7 @@ export function buildEventFormData(formData, bannerFile, { includeFest = false }
     payload.append('maxParticipants', String(Number(formData.maxParticipants)));
   }
 
-  if (formData.maxTeams !== '') {
+  if (isTeamSupported && formData.maxTeams !== '') {
     payload.append('maxTeams', String(Number(formData.maxTeams)));
   }
 
@@ -148,6 +148,7 @@ export function buildEventJsonPayload(formData) {
     minTeamSize: isTeamSupported ? Number(formData.minTeamSize) : 1,
     maxTeamSize: isTeamSupported ? Number(formData.maxTeamSize) : 1,
     maxParticipants: formData.maxParticipants !== '' ? Number(formData.maxParticipants) : null,
-    maxTeams: formData.maxTeams !== '' ? Number(formData.maxTeams) : null,
+    maxTeams:
+      isTeamSupported && formData.maxTeams !== '' ? Number(formData.maxTeams) : null,
   };
 }
