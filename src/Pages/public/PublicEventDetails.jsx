@@ -16,7 +16,13 @@ import {
 import { apiRequest } from '../../services/api';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-border-strong bg-bg/60 px-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors';
+  'w-full rounded-xl border border-[#101010]/20 bg-[#F7F7F5]/70 px-3.5 py-2.5 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#FFDF38]/60 transition-colors';
+
+function formatDate(value) {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleDateString();
+}
 
 export default function PublicEventDetails() {
   const { id } = useParams();
@@ -141,21 +147,21 @@ export default function PublicEventDetails() {
 
   if (loading) {
     return (
-      <div className='rounded-2xl border border-border bg-surface p-12 text-center'>
-        <Loader2 size={24} className='animate-spin text-primary mx-auto mb-3' />
-        <p className='text-sm text-text-muted'>Loading event...</p>
+      <div className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-12 text-center shadow-xs'>
+        <Loader2 size={24} className='animate-spin text-[#101010] mx-auto mb-3' />
+        <p className='text-sm text-[#101010]/70'>Loading event...</p>
       </div>
     );
   }
 
   if (!event) {
     return (
-      <div className='rounded-2xl border border-border bg-surface p-10 text-center space-y-4'>
+      <div className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-10 text-center space-y-4 shadow-xs'>
         <AlertCircle size={28} className='text-red-600 mx-auto' />
-        <p className='text-base font-semibold text-text'>{error || 'Event not found'}</p>
+        <p className='text-base font-bold text-[#101010]'>{error || 'Event not found'}</p>
         <Link
           to='/events'
-          className='inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+          className='inline-flex items-center gap-1.5 rounded-xl bg-[#101010] px-4 py-2 text-sm font-semibold text-[#FFFFFF] border border-[#101010] hover:bg-[#292929] transition-colors'
         >
           <span>Back to Explore Events</span>
         </Link>
@@ -170,27 +176,39 @@ export default function PublicEventDetails() {
   const allowsTeam =
     event.participationType === 'team' || event.participationType === 'both';
 
+  const eventDateText = formatDate(event.date);
+  const regOpenText = formatDate(event.registrationOpenDate);
+  const regCloseText = formatDate(event.registrationCloseDate);
+  const hasParticipantCap =
+    event.maxParticipants !== null &&
+    event.maxParticipants !== undefined &&
+    Number(event.maxParticipants) > 0;
+  const hasTeamCap =
+    event.maxTeams !== null &&
+    event.maxTeams !== undefined &&
+    Number(event.maxTeams) > 0;
+
   return (
-    <div className='space-y-6'>
+    <div className='space-y-6 pb-10 text-[#101010]'>
       {/* Breadcrumb Navigation */}
-      <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-1.5 text-sm text-text-muted'>
-        <Link to='/' className='hover:text-primary transition-colors'>
+      <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-1.5 text-sm text-[#101010]/65'>
+        <Link to='/' className='hover:text-[#101010] transition-colors'>
           Home
         </Link>
-        <ChevronRight size={15} className='text-text-subtle' />
-        <Link to='/events' className='hover:text-primary transition-colors'>
+        <ChevronRight size={15} className='text-[#101010]/40' />
+        <Link to='/events' className='hover:text-[#101010] transition-colors'>
           Explore Events
         </Link>
-        <ChevronRight size={15} className='text-text-subtle' />
-        <span className='font-semibold text-text truncate max-w-xs sm:max-w-md'>
+        <ChevronRight size={15} className='text-[#101010]/40' />
+        <span className='font-semibold text-[#101010] truncate max-w-xs sm:max-w-md'>
           {event.title}
         </span>
       </nav>
 
-      {/* Large Event Banner */}
-      <section className='rounded-3xl border border-border bg-surface shadow-sm overflow-hidden'>
+      {/* Hero / Banner Card */}
+      <section className='rounded-3xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden'>
         {event.banner ? (
-          <div className='w-full h-56 sm:h-72 lg:h-80 bg-primary-bg overflow-hidden'>
+          <div className='w-full h-56 sm:h-72 lg:h-80 bg-[#F7F7F5] overflow-hidden border-b border-[#101010]/10'>
             <img
               src={event.banner}
               alt={event.title}
@@ -198,27 +216,36 @@ export default function PublicEventDetails() {
             />
           </div>
         ) : (
-          <div className='relative overflow-hidden bg-gradient-to-br from-text via-primary-dark to-primary px-6 py-10 sm:px-10 sm:py-12 text-white'>
+          <div className='relative overflow-hidden bg-[#101010] px-6 py-10 sm:px-10 sm:py-12 text-[#FFFFFF]'>
             <div
               aria-hidden='true'
-              className='pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-3xl'
+              className='pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-[#27C77B]/20 blur-3xl'
+            />
+            <div
+              aria-hidden='true'
+              className='pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-[#FFDF38]/20 blur-3xl'
             />
             <div className='relative z-10 flex flex-wrap items-center gap-2.5 mb-4'>
-              <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-semibold'>
+              <span className='inline-flex items-center gap-1.5 rounded-full bg-[#FFDF38] px-3 py-1 text-xs font-bold text-[#101010]'>
                 <Sparkles size={12} />
                 <span>{event.category || 'Campus Event'}</span>
               </span>
               <span
                 className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
                   event.isPaid
-                    ? 'bg-amber-400 text-[#211A2D]'
-                    : 'bg-emerald-400 text-[#211A2D]'
+                    ? 'bg-amber-300 text-[#101010]'
+                    : 'bg-[#27C77B] text-[#101010]'
                 }`}
               >
                 {event.isPaid ? `INR ${event.fee}` : 'Free'}
               </span>
+              {event.fest?.title && (
+                <span className='inline-block rounded-full bg-[#FFFFFF]/15 border border-[#FFFFFF]/25 px-3 py-1 text-xs font-semibold text-[#FFFFFF]'>
+                  Fest: {event.fest.title}
+                </span>
+              )}
             </div>
-            <h1 className='relative z-10 text-2xl sm:text-4xl font-bold text-white tracking-tight'>
+            <h1 className='relative z-10 text-2xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-tight'>
               {event.title}
             </h1>
           </div>
@@ -229,46 +256,51 @@ export default function PublicEventDetails() {
           {event.banner && (
             <div className='space-y-3'>
               <div className='flex flex-wrap items-center gap-2'>
-                <span className='inline-block rounded-full bg-primary-bg px-3 py-1 text-xs font-semibold text-primary'>
+                <span className='inline-block rounded-full bg-[#FFDF38] border border-[#101010]/15 px-3 py-1 text-xs font-bold text-[#101010]'>
                   {event.category || 'General'}
                 </span>
                 <span
                   className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
                     event.isPaid
-                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                   }`}
                 >
                   {event.isPaid ? `INR ${event.fee}` : 'Free'}
                 </span>
+                {event.fest?.title && (
+                  <span className='inline-block rounded-full bg-[#F7F7F5] border border-[#101010]/15 px-3 py-1 text-xs font-semibold text-[#101010]'>
+                    Fest: {event.fest.title}
+                  </span>
+                )}
               </div>
-              <h1 className='text-2xl sm:text-4xl font-bold text-text tracking-tight'>
+              <h1 className='text-2xl sm:text-4xl font-extrabold text-[#101010] tracking-tight'>
                 {event.title}
               </h1>
             </div>
           )}
 
-          <div className='flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-text-muted'>
-            <div className='inline-flex items-center gap-2 font-medium text-text'>
-              <Calendar size={16} className='text-primary' />
-              <span>{event.date ? new Date(event.date).toLocaleDateString() : 'TBA'}</span>
+          <div className='flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-[#101010]/75'>
+            <div className='inline-flex items-center gap-2 font-medium text-[#101010]'>
+              <Calendar size={16} className='text-[#27C77B]' />
+              <span>{eventDateText || 'TBA'}</span>
             </div>
             {event.time && (
-              <div className='inline-flex items-center gap-2 font-medium text-text'>
-                <Clock size={16} className='text-primary' />
+              <div className='inline-flex items-center gap-2 font-medium text-[#101010]'>
+                <Clock size={16} className='text-[#27C77B]' />
                 <span>{event.time}</span>
               </div>
             )}
-            <div className='inline-flex items-center gap-2 font-medium text-text'>
-              <MapPin size={16} className='text-primary' />
+            <div className='inline-flex items-center gap-2 font-medium text-[#101010]'>
+              <MapPin size={16} className='text-[#27C77B]' />
               <span>{event.venue}</span>
             </div>
             {event.college && (
               <div className='inline-flex items-center gap-2'>
-                <Building2 size={16} className='text-primary' />
+                <Building2 size={16} className='text-[#27C77B]' />
                 <Link
                   to={`/colleges/${event.college._id}`}
-                  className='font-semibold text-primary hover:underline'
+                  className='font-semibold text-[#101010] underline decoration-[#101010]/30 underline-offset-2 hover:text-[#27C77B] hover:decoration-[#27C77B] transition-colors'
                 >
                   {event.college.name}
                 </Link>
@@ -283,62 +315,98 @@ export default function PublicEventDetails() {
         {/* Main Content */}
         <div className='lg:col-span-8 space-y-6'>
           {/* About the Event */}
-          <section className='rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-3'>
-            <h2 className='text-lg font-bold text-text'>About This Event</h2>
-            <p className='text-sm sm:text-base text-text-muted leading-relaxed whitespace-pre-line'>
+          <section className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-6 shadow-xs space-y-3'>
+            <h2 className='text-lg font-extrabold text-[#101010]'>About This Event</h2>
+            <p className='text-sm sm:text-base text-[#101010]/75 leading-relaxed whitespace-pre-line'>
               {event.description || 'No description provided for this event.'}
             </p>
           </section>
 
-          {/* Event Details */}
-          <section className='rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-4'>
-            <h2 className='text-lg font-bold text-text'>Event Details</h2>
+          {/* Event & Registration Details */}
+          <section className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-6 shadow-xs space-y-4'>
+            <h2 className='text-lg font-extrabold text-[#101010]'>Event Details</h2>
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-              <div className='rounded-xl bg-bg/60 border border-border p-4 space-y-1'>
-                <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+              <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                   Participation Type
                 </div>
-                <div className='text-sm font-semibold text-text capitalize flex items-center gap-2'>
-                  <Users size={15} className='text-primary' />
+                <div className='text-sm font-bold text-[#101010] capitalize flex items-center gap-2'>
+                  <Users size={15} className='text-[#27C77B]' />
                   <span>{event.participationType}</span>
                 </div>
               </div>
 
               {allowsTeam && (
-                <div className='rounded-xl bg-bg/60 border border-border p-4 space-y-1'>
-                  <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+                <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                     Team Size
                   </div>
-                  <div className='text-sm font-semibold text-text'>
+                  <div className='text-sm font-bold text-[#101010]'>
                     {event.minTeamSize || 1} – {event.maxTeamSize || 'Any'} members
                   </div>
                 </div>
               )}
 
-              <div className='rounded-xl bg-bg/60 border border-border p-4 space-y-1'>
-                <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+              <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                   Date &amp; Time
                 </div>
-                <div className='text-sm font-semibold text-text'>
-                  {event.date ? new Date(event.date).toLocaleDateString() : 'TBA'}
+                <div className='text-sm font-bold text-[#101010]'>
+                  {eventDateText || 'TBA'}
                   {event.time ? ` • ${event.time}` : ''}
                 </div>
               </div>
 
-              <div className='rounded-xl bg-bg/60 border border-border p-4 space-y-1'>
-                <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+              <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                   Venue
                 </div>
-                <div className='text-sm font-semibold text-text'>{event.venue}</div>
+                <div className='text-sm font-bold text-[#101010]'>{event.venue}</div>
               </div>
 
-              {event.maxParticipants && (
-                <div className='rounded-xl bg-bg/60 border border-border p-4 space-y-1'>
-                  <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
-                    Capacity
+              {event.fest?.title && (
+                <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
+                    Associated Fest
                   </div>
-                  <div className='text-sm font-semibold text-text'>
-                    {event.reservedParticipants || 0} / {event.maxParticipants} seats reserved
+                  <div className='text-sm font-bold text-[#101010] flex items-center gap-2'>
+                    <Sparkles size={15} className='text-[#27C77B] shrink-0' />
+                    <span>{event.fest.title}</span>
+                  </div>
+                </div>
+              )}
+
+              {(regOpenText || regCloseText) && (
+                <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
+                    Registration Window
+                  </div>
+                  <div className='text-sm font-bold text-[#101010]'>
+                    {regOpenText ? `Opens ${regOpenText}` : ''}
+                    {regOpenText && regCloseText ? ' • ' : ''}
+                    {regCloseText ? `Closes ${regCloseText}` : ''}
+                  </div>
+                </div>
+              )}
+
+              {hasParticipantCap && (
+                <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
+                    Participant Capacity
+                  </div>
+                  <div className='text-sm font-bold text-[#101010]'>
+                    {event.reservedParticipants || 0} / {event.maxParticipants} participants
+                  </div>
+                </div>
+              )}
+
+              {hasTeamCap && (
+                <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-1'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
+                    Team Capacity
+                  </div>
+                  <div className='text-sm font-bold text-[#101010]'>
+                    {event.reservedTeams || 0} / {event.maxTeams} teams
                   </div>
                 </div>
               )}
@@ -347,21 +415,21 @@ export default function PublicEventDetails() {
 
           {/* Host College */}
           {event.college && (
-            <section className='rounded-2xl border border-border bg-surface p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+            <section className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
               <div className='flex items-start gap-3.5'>
-                <div className='inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary-bg text-primary shrink-0'>
+                <div className='inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#FFDF38] border border-[#101010]/15 text-[#101010] shrink-0'>
                   <Building2 size={20} />
                 </div>
                 <div>
-                  <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+                  <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                     Hosted By
                   </div>
-                  <h3 className='text-base font-bold text-text'>{event.college.name}</h3>
+                  <h3 className='text-base font-extrabold text-[#101010]'>{event.college.name}</h3>
                 </div>
               </div>
               <Link
                 to={`/colleges/${event.college._id}`}
-                className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-primary bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
+                className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-[#101010] bg-[#FFFFFF] px-4 py-2 text-sm font-bold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] transition-colors'
               >
                 <span>View College Profile</span>
                 <ArrowRight size={15} />
@@ -371,17 +439,17 @@ export default function PublicEventDetails() {
         </div>
 
         {/* Sticky Side Panel: Registration */}
-        <aside className='lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-5'>
-          <div className='flex items-center justify-between gap-3 pb-4 border-b border-border'>
+        <aside className='lg:col-span-4 lg:sticky lg:top-24 rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-6 shadow-xs space-y-5'>
+          <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 flex items-center justify-between gap-3'>
             <div>
-              <div className='text-xs font-semibold uppercase tracking-wider text-text-subtle'>
+              <div className='text-xs font-bold uppercase tracking-wider text-[#101010]/55'>
                 Registration Fee
               </div>
-              <div className='text-2xl font-bold text-text mt-0.5'>
+              <div className='text-2xl font-extrabold text-[#101010] mt-0.5'>
                 {event.isPaid ? `INR ${event.fee}` : 'Free'}
               </div>
             </div>
-            <span className='rounded-full bg-primary-bg px-3 py-1 text-xs font-semibold text-primary capitalize'>
+            <span className='rounded-full bg-[#FFDF38] border border-[#101010]/15 px-3 py-1 text-xs font-bold text-[#101010] capitalize'>
               {event.participationType}
             </span>
           </div>
@@ -409,7 +477,7 @@ export default function PublicEventDetails() {
                 {createdTeamId && (
                   <Link
                     to={`/student/teams/${createdTeamId}`}
-                    className='text-primary hover:underline inline-flex items-center gap-1'
+                    className='text-[#101010] hover:underline inline-flex items-center gap-1'
                   >
                     <span>Manage Team &amp; Invitations</span>
                     <ArrowRight size={13} />
@@ -428,7 +496,7 @@ export default function PublicEventDetails() {
 
           {event.isPaid ? (
             <div className='rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 space-y-1.5'>
-              <div className='font-semibold'>Paid Event Registration Unavailable</div>
+              <div className='font-bold'>Paid Event Registration Unavailable</div>
               <p className='text-xs leading-relaxed'>
                 This event requires a fee of INR {event.fee}. Online payment checkout is currently
                 unavailable on the frontend.
@@ -441,7 +509,7 @@ export default function PublicEventDetails() {
                   type='button'
                   disabled={submittingIndividual || submittingTeam}
                   onClick={handleIndividualRegister}
-                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-4 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
+                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-3 text-sm font-bold text-[#FFFFFF] border border-[#101010] shadow-[3px_3px_0px_#27C77B] hover:bg-[#292929] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer'
                 >
                   <span>{submittingIndividual ? 'Registering...' : 'Register Individually'}</span>
                   {!submittingIndividual && <ArrowRight size={16} />}
@@ -454,7 +522,7 @@ export default function PublicEventDetails() {
                     allowsIndividual ? 'mt-5' : ''
                   }`}
                 >
-                  <div className='font-semibold'>
+                  <div className='font-bold'>
                     Team &ldquo;{pendingTeam.name}&rdquo; was created, but registration did not
                     complete.
                   </div>
@@ -466,7 +534,7 @@ export default function PublicEventDetails() {
                       type='button'
                       disabled={submittingTeam}
                       onClick={handleRetryTeamRegistration}
-                      className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors'
+                      className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] border border-[#101010] hover:bg-[#292929] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer'
                     >
                       <span>
                         {submittingTeam ? 'Retrying Registration...' : 'Retry Team Registration'}
@@ -475,14 +543,14 @@ export default function PublicEventDetails() {
                     <div className='flex items-center justify-between gap-2 text-xs font-semibold'>
                       <Link
                         to={`/student/teams/${pendingTeam.id}`}
-                        className='text-primary hover:underline'
+                        className='text-[#101010] hover:underline'
                       >
                         Manage Team
                       </Link>
                       <button
                         type='button'
                         onClick={() => setPendingTeam(null)}
-                        className='text-text-muted hover:text-text'
+                        className='text-[#101010]/65 hover:text-[#101010] cursor-pointer'
                       >
                         Create Different Team
                       </button>
@@ -494,11 +562,11 @@ export default function PublicEventDetails() {
               {allowsTeam && !pendingTeam && (
                 <form
                   onSubmit={handleTeamRegister}
-                  className={`space-y-4 ${allowsIndividual ? 'pt-5 border-t border-border' : ''}`}
+                  className={`space-y-4 ${allowsIndividual ? 'pt-5 border-t border-[#101010]/10' : ''}`}
                 >
                   <div>
-                    <h2 className='text-base font-bold text-text'>Register as a Team</h2>
-                    <p className='text-xs text-text-muted mt-0.5'>
+                    <h2 className='text-base font-extrabold text-[#101010]'>Register as a Team</h2>
+                    <p className='text-xs text-[#101010]/65 mt-0.5'>
                       Create a team and invite members now or later.
                     </p>
                   </div>
@@ -506,7 +574,7 @@ export default function PublicEventDetails() {
                   <div>
                     <label
                       htmlFor='team-name-input'
-                      className='block text-xs font-semibold text-text-muted mb-1'
+                      className='block text-xs font-bold text-[#101010]/75 mb-1'
                     >
                       Team Name
                     </label>
@@ -524,7 +592,7 @@ export default function PublicEventDetails() {
                   <div>
                     <label
                       htmlFor='team-size-input'
-                      className='block text-xs font-semibold text-text-muted mb-1'
+                      className='block text-xs font-bold text-[#101010]/75 mb-1'
                     >
                       Intended Team Size
                     </label>
@@ -543,7 +611,7 @@ export default function PublicEventDetails() {
                   <div>
                     <label
                       htmlFor='team-emails-input'
-                      className='block text-xs font-semibold text-text-muted mb-1'
+                      className='block text-xs font-bold text-[#101010]/75 mb-1'
                     >
                       Member Emails (optional, comma-separated)
                     </label>
@@ -560,7 +628,7 @@ export default function PublicEventDetails() {
                   <button
                     type='submit'
                     disabled={submittingTeam}
-                    className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-4 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
+                    className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-3 text-sm font-bold text-[#FFFFFF] border border-[#101010] shadow-[3px_3px_0px_#27C77B] hover:bg-[#292929] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer'
                   >
                     <span>
                       {submittingTeam ? 'Creating Team & Registering...' : 'Create Team & Register'}
@@ -570,7 +638,7 @@ export default function PublicEventDetails() {
               )}
             </div>
           ) : (
-            <div className='rounded-xl bg-bg/70 border border-border p-4 space-y-3 text-sm text-text-muted'>
+            <div className='rounded-xl bg-[#F7F7F5] border border-[#101010]/10 p-4 space-y-3 text-sm text-[#101010]/75'>
               <p>
                 {role
                   ? 'Event registration is available for Student accounts.'
@@ -579,7 +647,7 @@ export default function PublicEventDetails() {
               {!role && (
                 <Link
                   to='/login'
-                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+                  className='w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] border border-[#101010] hover:bg-[#292929] transition-colors'
                 >
                   <span>Sign In to Register</span>
                   <ArrowRight size={15} />
