@@ -13,6 +13,12 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
 
+function formatDate(value) {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleDateString();
+}
+
 export default function CollegeProfile() {
   const { id } = useParams();
   const [profile, setProfile] = useState(null);
@@ -36,9 +42,9 @@ export default function CollegeProfile() {
 
   if (loading) {
     return (
-      <div className='rounded-2xl border border-border bg-surface p-12 text-center'>
-        <Loader2 size={24} className='animate-spin text-primary mx-auto mb-3' />
-        <p className='text-sm text-text-muted'>Loading college profile...</p>
+      <div className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-12 text-center shadow-xs'>
+        <Loader2 size={24} className='animate-spin text-[#101010] mx-auto mb-3' />
+        <p className='text-sm text-[#101010]/70'>Loading college profile...</p>
       </div>
     );
   }
@@ -47,12 +53,12 @@ export default function CollegeProfile() {
 
   if (!college || typeof college !== 'object') {
     return (
-      <div className='rounded-2xl border border-border bg-surface p-10 text-center space-y-4'>
+      <div className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-10 text-center space-y-4 shadow-xs'>
         <AlertCircle size={28} className='text-red-600 mx-auto' />
-        <p className='text-base font-semibold text-text'>{error || 'College not found'}</p>
+        <p className='text-base font-bold text-[#101010]'>{error || 'College not found'}</p>
         <Link
           to='/events'
-          className='inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors'
+          className='inline-flex items-center gap-1.5 rounded-xl bg-[#27C77B] px-4 py-2 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
         >
           <span>Explore Events</span>
         </Link>
@@ -61,169 +67,167 @@ export default function CollegeProfile() {
   }
 
   const { fests = [], events = [] } = profile;
-  const isVerifiedCollege = Boolean(
-    college.isVerified === true || college.verified === true || college.status === 'verified'
-  );
+  const joinedDate = formatDate(college.createdAt);
 
   return (
-    <div className='space-y-8'>
+    <div className='space-y-8 pb-10 text-[#101010]'>
       {/* Breadcrumb */}
-      <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-1.5 text-sm text-text-muted'>
-        <Link to='/' className='hover:text-primary transition-colors'>
+      <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-1.5 text-sm text-[#101010]/65'>
+        <Link to='/' className='hover:text-[#101010] transition-colors'>
           Home
         </Link>
-        <ChevronRight size={15} className='text-text-subtle' />
-        <Link to='/events' className='hover:text-primary transition-colors'>
-          Explore Events
+        <ChevronRight size={15} className='text-[#101010]/40' />
+        <Link to='/colleges' className='hover:text-[#101010] transition-colors'>
+          Colleges
         </Link>
-        <ChevronRight size={15} className='text-text-subtle' />
-        <span className='font-semibold text-text truncate max-w-xs sm:max-w-md'>
+        <ChevronRight size={15} className='text-[#101010]/40' />
+        <span className='font-semibold text-[#101010] truncate max-w-xs sm:max-w-md'>
           {college.name}
         </span>
       </nav>
 
-      {/* Large College Cover Section */}
-      <section className='rounded-3xl border border-border bg-surface shadow-sm overflow-hidden'>
-        <div className='relative h-36 sm:h-48 bg-gradient-to-br from-text via-primary-dark to-primary overflow-hidden'>
+      {/* College Header Card */}
+      <section className='rounded-3xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden'>
+        <div className='relative h-32 sm:h-40 bg-[#101010] overflow-hidden'>
           <div
             aria-hidden='true'
-            className='pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-3xl'
+            className='pointer-events-none absolute -top-12 -right-12 w-52 h-52 rounded-full bg-[#27C77B]/25 blur-2xl'
           />
           <div
             aria-hidden='true'
-            className='pointer-events-none absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-purple-300/15 blur-2xl'
+            className='pointer-events-none absolute -bottom-12 -left-10 w-44 h-44 rounded-full bg-[#FFDF38]/25 blur-2xl'
           />
         </div>
 
         <div className='px-6 pb-6 sm:px-8 sm:pb-8'>
           <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4'>
             <div className='flex flex-col sm:flex-row sm:items-end gap-4'>
-              {/* College Logo / Emblem */}
-              <div className='-mt-10 sm:-mt-12 relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-surface border-4 border-surface shadow-md flex items-center justify-center overflow-hidden shrink-0'>
-                {college.logo ? (
-                  <img
-                    src={college.logo}
-                    alt={college.name}
-                    className='w-full h-full object-cover'
-                  />
-                ) : (
-                  <div className='w-full h-full bg-primary-bg text-primary flex items-center justify-center'>
-                    <Building2 size={32} />
-                  </div>
-                )}
+              {/* College Emblem */}
+              <div className='-mt-10 sm:-mt-12 relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FFDF38] border-4 border-[#FFFFFF] shadow-sm flex items-center justify-center text-[#101010] shrink-0'>
+                <Building2 size={32} />
               </div>
 
               <div className='space-y-1.5 pt-1'>
-                {(isVerifiedCollege || college.collegeId) && (
+                {college.collegeId && (
                   <div className='flex flex-wrap items-center gap-2'>
-                    {isVerifiedCollege && (
-                      <span className='inline-flex items-center gap-1 rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
-                        Verified Institution
-                      </span>
-                    )}
-                    {college.collegeId && (
-                      <span className='inline-block rounded-full bg-surface-muted border border-border px-2.5 py-0.5 text-xs font-medium text-text-muted'>
-                        ID: {college.collegeId}
-                      </span>
-                    )}
+                    <span className='inline-block rounded-full bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]/75'>
+                      ID: {college.collegeId}
+                    </span>
                   </div>
                 )}
-                <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>
+                <h1 className='text-2xl sm:text-3xl font-extrabold text-[#101010] tracking-tight'>
                   {college.name}
                 </h1>
               </div>
             </div>
 
             <div className='flex flex-wrap items-center gap-2'>
-              <span className='rounded-xl border border-border bg-bg/70 px-3.5 py-2 text-xs font-semibold text-text'>
+              <span className='rounded-xl border border-[#101010]/15 bg-[#F7F7F5] px-3.5 py-2 text-xs font-bold text-[#101010]'>
                 {fests.length} {fests.length === 1 ? 'Fest' : 'Fests'}
               </span>
-              <span className='rounded-xl border border-border bg-bg/70 px-3.5 py-2 text-xs font-semibold text-text'>
+              <span className='rounded-xl border border-[#101010]/15 bg-[#F7F7F5] px-3.5 py-2 text-xs font-bold text-[#101010]'>
                 {events.length} {events.length === 1 ? 'Event' : 'Events'}
               </span>
             </div>
           </div>
 
           {/* Available Profile Metadata */}
-          <div className='mt-5 pt-5 border-t border-border flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-text-muted'>
-            {college.address && (
-              <div className='inline-flex items-center gap-2'>
-                <MapPin size={15} className='shrink-0 text-primary' />
-                <span>{college.address}</span>
-              </div>
-            )}
-            {college.createdAt && (
-              <div className='inline-flex items-center gap-2'>
-                <Calendar size={15} className='shrink-0 text-primary' />
-                <span>Joined {new Date(college.createdAt).toLocaleDateString()}</span>
-              </div>
-            )}
-          </div>
+          {(college.address || joinedDate) && (
+            <div className='mt-5 pt-5 border-t border-[#101010]/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#101010]/75'>
+              {college.address && (
+                <div className='inline-flex items-center gap-2'>
+                  <MapPin size={15} className='shrink-0 text-[#27C77B]' />
+                  <span>{college.address}</span>
+                </div>
+              )}
+              {joinedDate && (
+                <div className='inline-flex items-center gap-2'>
+                  <Calendar size={15} className='shrink-0 text-[#27C77B]' />
+                  <span>Joined {joinedDate}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
-
-      {/* About Section (only when description data is available) */}
-      {college.description && (
-        <section className='rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-2'>
-          <h2 className='text-lg font-bold text-text'>About {college.name}</h2>
-          <p className='text-sm sm:text-base text-text-muted leading-relaxed whitespace-pre-line'>
-            {college.description}
-          </p>
-        </section>
-      )}
 
       {/* Published Fests */}
       <section className='space-y-4'>
         <div>
-          <h2 className='text-xl sm:text-2xl font-bold text-text tracking-tight'>
+          <h2 className='text-xl sm:text-2xl font-extrabold text-[#101010] tracking-tight'>
             Published Fests
           </h2>
-          <p className='text-sm text-text-muted mt-0.5'>
+          <p className='text-sm text-[#101010]/70 mt-0.5'>
             Flagship fests hosted by {college.name}.
           </p>
         </div>
 
         {fests.length === 0 ? (
-          <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+          <div className='rounded-xl border border-[#101010]/12 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
             No published fests.
           </div>
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'>
-            {fests.map((fest) => (
-              <article
-                key={fest._id}
-                className='rounded-2xl border border-border bg-surface p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-primary/50 hover:shadow-sm transition-all'
-              >
-                <div className='space-y-2.5'>
-                  <span className='inline-flex items-center gap-1 rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
-                    <Sparkles size={11} />
-                    <span>Fest</span>
-                  </span>
-                  <h3 className='text-lg font-bold text-text'>{fest.title}</h3>
-                  {fest.description && (
-                    <p className='text-sm text-text-muted line-clamp-2'>{fest.description}</p>
-                  )}
-                </div>
+            {fests.map((fest) => {
+              const startText = formatDate(fest.startDate);
+              const endText = formatDate(fest.endDate);
 
-                <div className='space-y-1.5 text-sm text-text-muted pt-3 border-t border-border'>
-                  {fest.venue && (
-                    <div className='flex items-center gap-2'>
-                      <MapPin size={14} className='shrink-0 text-primary' />
-                      <span>{fest.venue}</span>
+              return (
+                <article
+                  key={fest._id}
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden flex flex-col justify-between hover:border-[#101010]/30 transition-colors'
+                >
+                  {fest.banner && (
+                    <div className='h-36 w-full bg-[#F7F7F5] overflow-hidden border-b border-[#101010]/10'>
+                      <img
+                        src={fest.banner}
+                        alt={fest.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.parentElement.style.display = 'none';
+                        }}
+                        className='w-full h-full object-cover'
+                      />
                     </div>
                   )}
-                  {(fest.startDate || fest.endDate) && (
-                    <div className='flex items-center gap-2'>
-                      <Calendar size={14} className='shrink-0 text-primary' />
-                      <span>
-                        {fest.startDate ? new Date(fest.startDate).toLocaleDateString() : 'TBA'}
-                        {fest.endDate ? ` – ${new Date(fest.endDate).toLocaleDateString()}` : ''}
+
+                  <div className='p-5 flex-1 flex flex-col justify-between gap-4'>
+                    <div className='space-y-2.5'>
+                      <span className='inline-flex items-center gap-1 rounded-full bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                        <Sparkles size={11} />
+                        <span>Fest</span>
                       </span>
+                      <h3 className='text-lg font-bold text-[#101010] leading-snug'>
+                        {fest.title}
+                      </h3>
+                      {fest.description && (
+                        <p className='text-sm text-[#101010]/70 line-clamp-2'>
+                          {fest.description}
+                        </p>
+                      )}
                     </div>
-                  )}
-                </div>
-              </article>
-            ))}
+
+                    <div className='space-y-1.5 text-sm text-[#101010]/75 pt-3 border-t border-[#101010]/10'>
+                      {fest.venue && (
+                        <div className='flex items-center gap-2'>
+                          <MapPin size={14} className='shrink-0 text-[#27C77B]' />
+                          <span>{fest.venue}</span>
+                        </div>
+                      )}
+                      {(startText || endText) && (
+                        <div className='flex items-center gap-2'>
+                          <Calendar size={14} className='shrink-0 text-[#27C77B]' />
+                          <span>
+                            {startText || 'TBA'}
+                            {endText ? ` – ${endText}` : ''}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
@@ -232,16 +236,16 @@ export default function CollegeProfile() {
       <section className='space-y-4'>
         <div className='flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2'>
           <div>
-            <h2 className='text-xl sm:text-2xl font-bold text-text tracking-tight'>
+            <h2 className='text-xl sm:text-2xl font-extrabold text-[#101010] tracking-tight'>
               Published Events
             </h2>
-            <p className='text-sm text-text-muted mt-0.5'>
+            <p className='text-sm text-[#101010]/70 mt-0.5'>
               Upcoming competitions, workshops, and activities open for registration.
             </p>
           </div>
           <Link
             to='/events'
-            className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+            className='inline-flex items-center gap-1.5 text-sm font-bold text-[#101010] hover:text-[#27C77B] transition-colors'
           >
             <span>Explore All Events</span>
             <ArrowRight size={15} />
@@ -249,106 +253,114 @@ export default function CollegeProfile() {
         </div>
 
         {events.length === 0 ? (
-          <div className='rounded-xl border border-border bg-surface p-6 text-sm text-text-muted'>
+          <div className='rounded-xl border border-[#101010]/12 bg-[#FFFFFF] p-6 text-sm text-[#101010]/70'>
             No published events.
           </div>
         ) : (
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'>
-            {events.map((ev) => (
-              <article
-                key={ev._id}
-                className='rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex flex-col'
-              >
-                <Link
-                  to={`/events/${ev._id}`}
-                  className='block h-36 w-full bg-gradient-to-br from-text via-primary-dark to-primary relative overflow-hidden'
+            {events.map((ev) => {
+              const eventDateText = formatDate(ev.date);
+
+              return (
+                <article
+                  key={ev._id}
+                  className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden hover:border-[#101010]/30 transition-colors flex flex-col'
                 >
-                  {ev.banner ? (
-                    <img
-                      src={ev.banner}
-                      alt={ev.title}
-                      className='w-full h-full object-cover'
-                    />
-                  ) : (
-                    <div className='w-full h-full flex flex-col justify-between p-4 text-white'>
-                      <span className='inline-flex items-center gap-1 self-start rounded-full bg-white/15 border border-white/20 px-2.5 py-0.5 text-[11px] font-semibold'>
-                        <Sparkles size={11} />
-                        <span>{ev.category || 'Campus Event'}</span>
-                      </span>
-                      <div className='flex items-center justify-between text-xs text-purple-100/90'>
-                        <span>{ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}</span>
-                        <Calendar size={15} className='text-purple-200' />
+                  <Link
+                    to={`/events/${ev._id}`}
+                    className='block h-36 w-full bg-[#101010] relative overflow-hidden'
+                  >
+                    {ev.banner ? (
+                      <img
+                        src={ev.banner}
+                        alt={ev.title}
+                        className='w-full h-full object-cover'
+                      />
+                    ) : (
+                      <div className='w-full h-full flex flex-col justify-between p-4 text-[#FFFFFF]'>
+                        <span className='inline-flex items-center gap-1 self-start rounded-full bg-[#FFDF38] px-2.5 py-0.5 text-[11px] font-bold text-[#101010]'>
+                          <Sparkles size={11} />
+                          <span>{ev.category || 'Campus Event'}</span>
+                        </span>
+                        <div className='flex items-center justify-between text-xs text-[#F7F7F5]/85'>
+                          <span>{eventDateText || 'TBA'}</span>
+                          <Calendar size={15} className='text-[#27C77B]' />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </Link>
-
-                <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
-                  <div className='space-y-2.5'>
-                    <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
-                        {ev.category || 'General'}
-                      </span>
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          ev.isPaid
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}
-                      >
-                        {ev.isPaid ? `₹${ev.fee}` : 'Free'}
-                      </span>
-                      <span className='inline-block rounded-full bg-surface-muted border border-border px-2.5 py-0.5 text-xs font-medium text-text-muted capitalize'>
-                        {ev.participationType || 'individual'}
-                      </span>
-                    </div>
-
-                    <h3 className='text-lg font-bold text-text leading-snug'>
-                      <Link
-                        to={`/events/${ev._id}`}
-                        className='hover:text-primary transition-colors'
-                      >
-                        {ev.title}
-                      </Link>
-                    </h3>
-
-                    {ev.description && (
-                      <p className='text-sm text-text-muted line-clamp-2'>{ev.description}</p>
                     )}
+                  </Link>
 
-                    <div className='space-y-1.5 text-sm text-text-muted pt-1'>
-                      <div className='flex items-center gap-2'>
-                        <Calendar size={14} className='shrink-0 text-primary' />
-                        <span>
-                          {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
-                          {ev.time ? ` • ${ev.time}` : ''}
+                  <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
+                    <div className='space-y-2.5'>
+                      <div className='flex flex-wrap items-center gap-2'>
+                        <span className='inline-block rounded-full bg-[#FFDF38]/70 border border-[#101010]/15 px-2.5 py-0.5 text-xs font-bold text-[#101010]'>
+                          {ev.category || 'General'}
+                        </span>
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            ev.isPaid
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          }`}
+                        >
+                          {ev.isPaid ? `₹${ev.fee}` : 'Free'}
+                        </span>
+                        <span className='inline-block rounded-full bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-medium text-[#101010]/75 capitalize'>
+                          {ev.participationType || 'individual'}
                         </span>
                       </div>
-                      <div className='flex items-center gap-2'>
-                        <MapPin size={14} className='shrink-0 text-primary' />
-                        <span>{ev.venue}</span>
-                      </div>
-                      {ev.fest?.title && (
-                        <div className='flex items-center gap-2'>
-                          <Users size={14} className='shrink-0 text-primary' />
-                          <span>Fest: {ev.fest.title}</span>
-                        </div>
+
+                      <h3 className='text-lg font-bold text-[#101010] leading-snug'>
+                        <Link
+                          to={`/events/${ev._id}`}
+                          className='hover:text-[#27C77B] transition-colors'
+                        >
+                          {ev.title}
+                        </Link>
+                      </h3>
+
+                      {ev.description && (
+                        <p className='text-sm text-[#101010]/70 line-clamp-2'>
+                          {ev.description}
+                        </p>
                       )}
+
+                      <div className='space-y-1.5 text-sm text-[#101010]/75 pt-1'>
+                        <div className='flex items-center gap-2'>
+                          <Calendar size={14} className='shrink-0 text-[#27C77B]' />
+                          <span>
+                            {eventDateText || 'TBA'}
+                            {ev.time ? ` • ${ev.time}` : ''}
+                          </span>
+                        </div>
+                        {ev.venue && (
+                          <div className='flex items-center gap-2'>
+                            <MapPin size={14} className='shrink-0 text-[#27C77B]' />
+                            <span>{ev.venue}</span>
+                          </div>
+                        )}
+                        {ev.fest?.title && (
+                          <div className='flex items-center gap-2'>
+                            <Users size={14} className='shrink-0 text-[#27C77B]' />
+                            <span>Fest: {ev.fest.title}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className='pt-3 border-t border-[#101010]/10 flex justify-end'>
+                      <Link
+                        to={`/events/${ev._id}`}
+                        className='inline-flex items-center gap-1.5 rounded-xl bg-[#27C77B] px-3.5 py-2 text-xs font-bold text-[#101010] border border-[#101010] shadow-[2px_2px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
+                      >
+                        <span>View Details</span>
+                        <ArrowRight size={14} />
+                      </Link>
                     </div>
                   </div>
-
-                  <div className='pt-3 border-t border-border flex justify-end'>
-                    <Link
-                      to={`/events/${ev._id}`}
-                      className='inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-dark transition-colors'
-                    >
-                      <span>View Details</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
