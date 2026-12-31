@@ -14,7 +14,6 @@ import { apiRequest } from '../../services/api';
 export default function ExploreColleges() {
   const [colleges, setColleges] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [failedLogos, setFailedLogos] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -50,10 +49,6 @@ export default function ExploreColleges() {
     setLoading(true);
     setError('');
     setReloadKey((prev) => prev + 1);
-  };
-
-  const handleLogoError = (collegeId) => {
-    setFailedLogos((prev) => ({ ...prev, [collegeId]: true }));
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -157,7 +152,7 @@ export default function ExploreColleges() {
           </div>
           <h2 className='text-lg font-bold text-[#101010]'>No colleges listed yet</h2>
           <p className='text-sm text-[#101010]/70 max-w-md mx-auto'>
-            Verified host institutions will appear here once approved on Evento.
+            Colleges hosting events and fests will appear here.
           </p>
         </div>
       )}
@@ -190,50 +185,37 @@ export default function ExploreColleges() {
       {/* Colleges Grid */}
       {!loading && !error && filteredColleges.length > 0 && (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-          {filteredColleges.map((col) => {
-            const showLogo = Boolean(col.logo) && !failedLogos[col._id];
+          {filteredColleges.map((col) => (
+            <article
+              key={col._id}
+              className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-5 shadow-xs flex flex-col justify-between gap-5'
+            >
+              <div className='flex items-start gap-4 min-w-0'>
+                <span className='inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#FFDF38] border border-[#101010]/15 text-[#101010] shrink-0'>
+                  <Building2 size={22} />
+                </span>
 
-            return (
-              <article
-                key={col._id}
-                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-5 shadow-xs flex flex-col justify-between gap-5'
-              >
-                <div className='flex items-start gap-4 min-w-0'>
-                  {showLogo ? (
-                    <img
-                      src={col.logo}
-                      alt={`${col.name} logo`}
-                      onError={() => handleLogoError(col._id)}
-                      className='w-12 h-12 rounded-xl object-cover border border-[#101010]/15 shrink-0 bg-[#F7F7F5]'
-                    />
-                  ) : (
-                    <span className='inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#FFDF38] border border-[#101010]/15 text-[#101010] shrink-0'>
-                      <Building2 size={22} />
-                    </span>
-                  )}
+                <div className='min-w-0 flex-1 space-y-1.5'>
+                  <h2 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
+                    {col.name}
+                  </h2>
 
-                  <div className='min-w-0 flex-1 space-y-1.5'>
-                    <h2 className='text-base font-bold text-[#101010] leading-snug line-clamp-2'>
-                      {col.name}
-                    </h2>
-
-                    <p className='text-sm text-[#101010]/70 flex items-start gap-1.5'>
-                      <MapPin size={14} className='shrink-0 mt-0.5 text-[#101010]/60' />
-                      <span className='line-clamp-2'>{col.address || 'Location unavailable'}</span>
-                    </p>
-                  </div>
+                  <p className='text-sm text-[#101010]/70 flex items-start gap-1.5'>
+                    <MapPin size={14} className='shrink-0 mt-0.5 text-[#101010]/60' />
+                    <span className='line-clamp-2'>{col.address || 'Location unavailable'}</span>
+                  </p>
                 </div>
+              </div>
 
-                <Link
-                  to={`/colleges/${col._id}`}
-                  className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-4 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
-                >
-                  <span>View College</span>
-                  <ArrowRight size={15} />
-                </Link>
-              </article>
-            );
-          })}
+              <Link
+                to={`/colleges/${col._id}`}
+                className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#27C77B] px-4 py-2.5 text-sm font-bold text-[#101010] border-2 border-[#101010] shadow-[3px_3px_0px_#101010] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_#101010] transition-all'
+              >
+                <span>View College</span>
+                <ArrowRight size={15} />
+              </Link>
+            </article>
+          ))}
         </div>
       )}
     </div>
