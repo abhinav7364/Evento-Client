@@ -34,8 +34,15 @@ const INITIAL_FILTERS = {
 
 const ITEMS_PER_PAGE = 9;
 
-const BAR_CONTROL_CLASS =
-  'h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors';
+const BAR_CONTROL_BASE =
+  'h-10 rounded-lg border px-3 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors';
+
+const getFilterControlClass = (isSelected) =>
+  `${BAR_CONTROL_BASE} ${
+    isSelected
+      ? 'bg-[#FFDF38]/25 border-[#101010] font-semibold'
+      : 'bg-[#FFFFFF] border-[#101010]/15'
+  }`;
 
 export default function ExploreEvents() {
   const [events, setEvents] = useState([]);
@@ -185,7 +192,7 @@ export default function ExploreEvents() {
       <form
         onSubmit={handleSearch}
         aria-label='Event filters'
-        className='rounded-2xl border border-border bg-surface p-3 shadow-xs space-y-3'
+        className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-3 shadow-xs space-y-3'
       >
         <div className='flex flex-col lg:flex-row lg:items-center gap-2'>
           {/* Search Input + Mobile Search & Filters Toggle */}
@@ -193,7 +200,7 @@ export default function ExploreEvents() {
             <div className='relative flex-1 min-w-0'>
               <Search
                 size={16}
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                className='absolute left-3 top-1/2 -translate-y-1/2 text-[#101010]/45 pointer-events-none'
               />
               <input
                 type='text'
@@ -201,7 +208,7 @@ export default function ExploreEvents() {
                 value={filters.search}
                 placeholder='Search events...'
                 onChange={handleFilterChange}
-                className='w-full h-10 rounded-lg border border-border-strong bg-bg/60 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors'
+                className='w-full h-10 rounded-lg border border-[#101010]/15 bg-[#F7F7F5] pl-9 pr-3 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors'
               />
             </div>
 
@@ -240,7 +247,7 @@ export default function ExploreEvents() {
               name='college'
               value={filters.college}
               onChange={handleFilterChange}
-              className={`${BAR_CONTROL_CLASS} lg:max-w-[165px]`}
+              className={`${getFilterControlClass(Boolean(filters.college))} lg:max-w-[165px]`}
             >
               <option value=''>College</option>
               {colleges.map((c) => (
@@ -256,7 +263,7 @@ export default function ExploreEvents() {
               name='date'
               value={filters.date}
               onChange={handleFilterChange}
-              className={BAR_CONTROL_CLASS}
+              className={getFilterControlClass(Boolean(filters.date))}
             />
 
             <select
@@ -264,7 +271,7 @@ export default function ExploreEvents() {
               name='participationType'
               value={filters.participationType}
               onChange={handleFilterChange}
-              className={BAR_CONTROL_CLASS}
+              className={getFilterControlClass(Boolean(filters.participationType))}
             >
               <option value=''>Type</option>
               <option value='individual'>Individual</option>
@@ -277,7 +284,7 @@ export default function ExploreEvents() {
               name='isPaid'
               value={filters.isPaid}
               onChange={handleFilterChange}
-              className={BAR_CONTROL_CLASS}
+              className={getFilterControlClass(filters.isPaid !== '')}
             >
               <option value=''>Pricing</option>
               <option value='false'>Free</option>
@@ -293,7 +300,7 @@ export default function ExploreEvents() {
               <SlidersHorizontal size={14} />
               <span>More</span>
               {(filters.category || filters.location) && (
-                <span className='w-2 h-2 rounded-full bg-[#101010]' />
+                <span className='w-2 h-2 rounded-full bg-[#FFDF38] border border-[#101010]' />
               )}
               {showMoreFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
@@ -339,7 +346,7 @@ export default function ExploreEvents() {
                 value={filters.category}
                 placeholder='e.g. Tech, Cultural'
                 onChange={handleFilterChange}
-                className={`w-full ${BAR_CONTROL_CLASS}`}
+                className={`w-full ${getFilterControlClass(Boolean(filters.category.trim()))}`}
               />
             </div>
 
@@ -357,7 +364,7 @@ export default function ExploreEvents() {
                 value={filters.location}
                 placeholder='e.g. Main Hall'
                 onChange={handleFilterChange}
-                className={`w-full ${BAR_CONTROL_CLASS}`}
+                className={`w-full ${getFilterControlClass(Boolean(filters.location.trim()))}`}
               />
             </div>
 
@@ -381,12 +388,12 @@ export default function ExploreEvents() {
 
         {/* Active Filter Chips */}
         {activeChipList.length > 0 && (
-          <div className='pt-2.5 border-t border-border flex flex-wrap items-center gap-2'>
-            <span className='text-xs font-semibold text-text-muted'>Active:</span>
+          <div className='pt-2.5 border-t border-[#101010]/10 flex flex-wrap items-center gap-2'>
+            <span className='text-xs font-semibold text-[#101010]/70'>Active:</span>
             {activeChipList.map((chip) => (
               <span
                 key={chip.key}
-                className='inline-flex items-center gap-1.5 rounded-full bg-[#F7F7F5] border border-[#101010]/20 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'
+                className='inline-flex items-center gap-1.5 rounded-full bg-[#FFDF38]/35 border border-[#101010]/20 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'
               >
                 <span>{chip.label}</span>
                 <button
@@ -508,7 +515,7 @@ export default function ExploreEvents() {
             {paginatedEvents.map((ev) => (
               <article
                 key={ev._id}
-                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-[#101010]/40 hover:shadow-md transition-all flex ${
+                className={`rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] shadow-xs overflow-hidden hover:border-[#101010]/35 hover:shadow-md transition-all flex ${
                   viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
                 }`}
               >
@@ -564,14 +571,14 @@ export default function ExploreEvents() {
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
                   <div className='space-y-2.5'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-full bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'>
+                      <span className='inline-block rounded-full bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'>
                         {ev.category || 'General'}
                       </span>
                       <span
                         className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           ev.isPaid
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-[#27C77B]/20 text-[#101010] border border-[#101010]/15'
                         }`}
                       >
                         {ev.isPaid ? `₹${ev.fee}` : 'Free'}

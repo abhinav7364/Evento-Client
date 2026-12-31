@@ -139,7 +139,15 @@ export default function ExploreFests() {
 
       {/* Fest Listing */}
       {!loading && !error && fests.length > 0 && (
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+        <div
+          className={`grid gap-6 ${
+            fests.length === 1
+              ? 'grid-cols-1 max-w-sm mx-auto'
+              : fests.length === 2
+                ? 'grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto'
+                : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
           {fests.map((fest) => {
             const collegeId = fest.college?._id;
             const festImage = fest.banner || eventCulturalImg;
@@ -147,7 +155,7 @@ export default function ExploreFests() {
             return (
               <article
                 key={fest._id}
-                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] overflow-hidden shadow-xs flex flex-col justify-between'
+                className='rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] overflow-hidden shadow-xs flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#101010]/30 hover:shadow-md'
               >
                 <div className='h-44 w-full overflow-hidden border-b border-[#101010]/10 bg-[#F7F7F5] relative'>
                   <img
@@ -188,7 +196,7 @@ export default function ExploreFests() {
                     <div className='pt-2'>
                       <Link
                         to={`/colleges/${collegeId}`}
-                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F7F5] hover:bg-[#27C77B]/20 px-4 py-2.5 text-sm font-semibold text-[#101010] border border-[#101010]/15 transition-colors'
+                        className='inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#101010] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] border border-[#101010] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
                       >
                         <span>View College</span>
                         <ArrowRight size={15} />
