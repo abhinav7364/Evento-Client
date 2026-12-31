@@ -114,13 +114,15 @@ export function buildEventFormData(formData, bannerFile, { includeFest = false }
     payload.append('maxTeamSize', '1');
   }
 
-  if (formData.maxParticipants !== '') {
-    payload.append('maxParticipants', String(Number(formData.maxParticipants)));
-  }
+  payload.append(
+    'maxParticipants',
+    formData.maxParticipants !== '' ? String(Number(formData.maxParticipants)) : 'null'
+  );
 
-  if (isTeamSupported && formData.maxTeams !== '') {
-    payload.append('maxTeams', String(Number(formData.maxTeams)));
-  }
+  payload.append(
+    'maxTeams',
+    isTeamSupported && formData.maxTeams !== '' ? String(Number(formData.maxTeams)) : 'null'
+  );
 
   if (bannerFile) {
     payload.append('banner', bannerFile);
