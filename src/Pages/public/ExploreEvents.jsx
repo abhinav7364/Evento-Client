@@ -40,7 +40,7 @@ const BAR_CONTROL_BASE =
 const getFilterControlClass = (isSelected) =>
   `${BAR_CONTROL_BASE} ${
     isSelected
-      ? 'bg-[#FFDF38]/25 border-[#101010] font-semibold'
+      ? 'bg-[#FFDF38]/15 border-[#101010] font-semibold'
       : 'bg-[#FFFFFF] border-[#101010]/15'
   }`;
 
@@ -393,7 +393,7 @@ export default function ExploreEvents() {
             {activeChipList.map((chip) => (
               <span
                 key={chip.key}
-                className='inline-flex items-center gap-1.5 rounded-full bg-[#FFDF38]/35 border border-[#101010]/20 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'
+                className='inline-flex items-center gap-1.5 rounded-full bg-[#FFDF38]/20 border border-[#101010]/20 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'
               >
                 <span>{chip.label}</span>
                 <button
@@ -571,7 +571,7 @@ export default function ExploreEvents() {
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
                   <div className='space-y-2.5'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-full bg-[#FFDF38] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'>
+                      <span className='inline-block rounded-full bg-[#FFDF38]/40 border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'>
                         {ev.category || 'General'}
                       </span>
                       <span
@@ -641,7 +641,7 @@ export default function ExploreEvents() {
                   <div className='pt-3 border-t border-border flex justify-end'>
                     <Link
                       to={`/events/${ev._id}`}
-                      className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010] bg-[#101010] px-4 py-2 text-xs font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
+                      className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010] bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#101010] shadow-[2px_2px_0px_#101010] hover:text-[#27C77B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
                     >
                       <span>View Details</span>
                       <ArrowRight size={14} />
