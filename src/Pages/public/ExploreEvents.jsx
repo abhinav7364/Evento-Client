@@ -35,7 +35,7 @@ const INITIAL_FILTERS = {
 const ITEMS_PER_PAGE = 9;
 
 const BAR_CONTROL_CLASS =
-  'h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors';
+  'h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors';
 
 export default function ExploreEvents() {
   const [events, setEvents] = useState([]);
@@ -176,7 +176,7 @@ export default function ExploreEvents() {
             Find hackathons, fests, workshops and competitions across colleges.
           </p>
         </div>
-        <span className='self-start sm:self-auto rounded-full border border-border bg-primary-bg px-3.5 py-1 text-xs font-bold text-primary'>
+        <span className='self-start sm:self-auto rounded-full border border-[#101010]/20 bg-[#FFFFFF] px-3.5 py-1 text-xs font-bold text-[#101010]'>
           {loading ? 'Loading...' : `${sortedEvents.length} Events`}
         </span>
       </section>
@@ -201,13 +201,13 @@ export default function ExploreEvents() {
                 value={filters.search}
                 placeholder='Search events...'
                 onChange={handleFilterChange}
-                className='w-full h-10 rounded-lg border border-border-strong bg-bg/60 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors'
+                className='w-full h-10 rounded-lg border border-border-strong bg-bg/60 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15 transition-colors'
               />
             </div>
 
             <button
               type='submit'
-              className='lg:hidden inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-3.5 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs shrink-0'
+              className='lg:hidden inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#101010] px-3.5 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0'
             >
               Search
             </button>
@@ -216,12 +216,12 @@ export default function ExploreEvents() {
               type='button'
               onClick={() => setShowMobileFilters((prev) => !prev)}
               aria-expanded={showMobileFilters}
-              className='lg:hidden inline-flex items-center gap-1.5 h-10 rounded-lg border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors shrink-0'
+              className='lg:hidden inline-flex items-center gap-1.5 h-10 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-3 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] transition-colors shrink-0'
             >
               <SlidersHorizontal size={15} />
               <span>Filters</span>
               {activeChipList.length > 0 && (
-                <span className='inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-white text-xs font-bold'>
+                <span className='inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-[#101010] text-[#FFFFFF] text-xs font-bold'>
                   {activeChipList.length}
                 </span>
               )}
@@ -288,19 +288,19 @@ export default function ExploreEvents() {
               type='button'
               onClick={() => setShowMoreFilters((prev) => !prev)}
               aria-expanded={showMoreFilters}
-              className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary-bg px-3 text-sm font-semibold text-primary hover:bg-primary/15 transition-colors whitespace-nowrap'
+              className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#101010]/20 bg-[#F7F7F5] px-3 text-sm font-semibold text-[#101010] hover:bg-[#101010]/5 transition-colors whitespace-nowrap'
             >
               <SlidersHorizontal size={14} />
               <span>More</span>
               {(filters.category || filters.location) && (
-                <span className='w-2 h-2 rounded-full bg-primary' />
+                <span className='w-2 h-2 rounded-full bg-[#101010]' />
               )}
               {showMoreFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
 
             <button
               type='submit'
-              className='hidden lg:inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-xs whitespace-nowrap'
+              className='hidden lg:inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#101010] bg-[#101010] px-4 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap'
             >
               <span>Search</span>
             </button>
@@ -309,7 +309,7 @@ export default function ExploreEvents() {
               <button
                 type='button'
                 onClick={handleReset}
-                className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-primary bg-surface px-3 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors whitespace-nowrap'
+                className='inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-3 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] transition-colors whitespace-nowrap'
               >
                 <RotateCcw size={14} />
                 <span>Reset</span>
@@ -364,14 +364,14 @@ export default function ExploreEvents() {
             <div className='flex gap-2'>
               <button
                 type='submit'
-                className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 text-sm font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010] bg-[#101010] px-4 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
               >
                 Apply Filters
               </button>
               <button
                 type='button'
                 onClick={handleReset}
-                className='inline-flex items-center justify-center h-10 rounded-lg border border-primary bg-surface px-4 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
+                className='inline-flex items-center justify-center h-10 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-4 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] transition-colors'
               >
                 Reset
               </button>
@@ -386,14 +386,14 @@ export default function ExploreEvents() {
             {activeChipList.map((chip) => (
               <span
                 key={chip.key}
-                className='inline-flex items-center gap-1.5 rounded-full bg-primary-bg border border-border px-2.5 py-0.5 text-xs font-semibold text-primary'
+                className='inline-flex items-center gap-1.5 rounded-full bg-[#F7F7F5] border border-[#101010]/20 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'
               >
                 <span>{chip.label}</span>
                 <button
                   type='button'
                   onClick={() => removeSingleFilter(chip.key)}
                   aria-label={`Remove ${chip.label}`}
-                  className='hover:text-primary-dark transition-colors'
+                  className='hover:text-[#101010]/70 transition-colors'
                 >
                   <X size={13} />
                 </button>
@@ -419,7 +419,7 @@ export default function ExploreEvents() {
             aria-label='Sort events'
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className='h-9 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15'
+            className='h-9 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#101010]/15'
           >
             <option value='dateAsc'>Date: Soonest</option>
             <option value='dateDesc'>Date: Latest</option>
@@ -428,7 +428,7 @@ export default function ExploreEvents() {
           </select>
 
           <div
-            className='inline-flex h-9 rounded-lg border border-border-strong overflow-hidden'
+            className='inline-flex h-9 rounded-lg border border-[#101010]/25 overflow-hidden'
             role='group'
             aria-label='View layout'
           >
@@ -439,8 +439,8 @@ export default function ExploreEvents() {
               aria-label='Grid view'
               className={`px-2.5 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-[#A78BFA] text-[#101010]'
-                  : 'bg-surface text-text-muted hover:text-[#101010]'
+                  ? 'bg-[#101010] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#101010]/65 hover:text-[#101010]'
               }`}
             >
               <LayoutGrid size={16} />
@@ -452,8 +452,8 @@ export default function ExploreEvents() {
               aria-label='List view'
               className={`px-2.5 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors ${
                 viewMode === 'list'
-                  ? 'bg-[#A78BFA] text-[#101010]'
-                  : 'bg-surface text-text-muted hover:text-[#101010]'
+                  ? 'bg-[#101010] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#101010]/65 hover:text-[#101010]'
               }`}
             >
               <List size={16} />
@@ -487,7 +487,7 @@ export default function ExploreEvents() {
           <button
             type='button'
             onClick={handleReset}
-            className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-bg transition-colors'
+            className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] transition-colors'
           >
             <RotateCcw size={15} />
             <span>Clear All Filters</span>
@@ -508,14 +508,14 @@ export default function ExploreEvents() {
             {paginatedEvents.map((ev) => (
               <article
                 key={ev._id}
-                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-primary/50 hover:shadow-md transition-all flex ${
+                className={`rounded-2xl border border-border bg-surface shadow-xs overflow-hidden hover:border-[#101010]/40 hover:shadow-md transition-all flex ${
                   viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'
                 }`}
               >
                 {/* Prominent Event Banner */}
                 <Link
                   to={`/events/${ev._id}`}
-                  className={`block shrink-0 bg-gradient-to-br from-text via-primary-dark to-primary relative overflow-hidden ${
+                  className={`block shrink-0 bg-gradient-to-br from-[#101010] via-[#262626] to-[#3a3a3a] relative overflow-hidden ${
                     viewMode === 'list' ? 'h-44 sm:h-auto sm:w-64' : 'h-44 w-full'
                   }`}
                 >
@@ -544,14 +544,14 @@ export default function ExploreEvents() {
                       </div>
 
                       <div className='space-y-1'>
-                        <div className='inline-flex items-center gap-1.5 text-xs font-semibold text-purple-100'>
+                        <div className='inline-flex items-center gap-1.5 text-xs font-semibold text-white/90'>
                           <Calendar size={14} />
                           <span>
                             {ev.date ? new Date(ev.date).toLocaleDateString() : 'Date TBA'}
                             {ev.time ? ` • ${ev.time}` : ''}
                           </span>
                         </div>
-                        <div className='inline-flex items-center gap-1.5 text-xs text-purple-200/90 ml-0 sm:block truncate'>
+                        <div className='inline-flex items-center gap-1.5 text-xs text-white/75 ml-0 sm:block truncate'>
                           <MapPin size={13} className='inline mr-1' />
                           <span>{ev.venue}</span>
                         </div>
@@ -564,7 +564,7 @@ export default function ExploreEvents() {
                 <div className='flex-1 p-5 flex flex-col justify-between gap-4'>
                   <div className='space-y-2.5'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      <span className='inline-block rounded-full bg-primary-bg px-2.5 py-0.5 text-xs font-semibold text-primary'>
+                      <span className='inline-block rounded-full bg-[#F7F7F5] border border-[#101010]/15 px-2.5 py-0.5 text-xs font-semibold text-[#101010]'>
                         {ev.category || 'General'}
                       </span>
                       <span
@@ -584,7 +584,7 @@ export default function ExploreEvents() {
                     <h3 className='text-xl font-bold text-text leading-snug'>
                       <Link
                         to={`/events/${ev._id}`}
-                        className='hover:text-primary transition-colors'
+                        className='hover:underline transition-colors'
                       >
                         {ev.title}
                       </Link>
@@ -596,7 +596,7 @@ export default function ExploreEvents() {
 
                     <div className='space-y-1.5 text-sm pt-1'>
                       <div className='flex items-center gap-2 font-medium text-text'>
-                        <Calendar size={15} className='shrink-0 text-primary' />
+                        <Calendar size={15} className='shrink-0 text-[#101010]/70' />
                         <span>
                           {ev.date ? new Date(ev.date).toLocaleDateString() : 'TBA'}
                           {ev.time ? ` • ${ev.time}` : ''}
@@ -604,16 +604,16 @@ export default function ExploreEvents() {
                       </div>
 
                       <div className='flex items-center gap-2 font-medium text-text'>
-                        <MapPin size={15} className='shrink-0 text-primary' />
+                        <MapPin size={15} className='shrink-0 text-[#101010]/70' />
                         <span>{ev.venue}</span>
                       </div>
 
                       {ev.college && (
                         <div className='flex items-center gap-2 text-text-muted'>
-                          <Building2 size={14} className='shrink-0 text-primary' />
+                          <Building2 size={14} className='shrink-0 text-[#101010]/70' />
                           <Link
                             to={`/colleges/${ev.college._id}`}
-                            className='font-medium text-primary hover:underline truncate'
+                            className='font-medium text-[#101010] hover:underline truncate'
                           >
                             {ev.college.name}
                           </Link>
@@ -622,7 +622,7 @@ export default function ExploreEvents() {
 
                       {ev.maxParticipants && (
                         <div className='flex items-center gap-2 text-text-muted'>
-                          <Users size={14} className='shrink-0 text-primary' />
+                          <Users size={14} className='shrink-0 text-[#101010]/70' />
                           <span>
                             {ev.reservedParticipants || 0} / {ev.maxParticipants} seats filled
                           </span>
@@ -634,7 +634,7 @@ export default function ExploreEvents() {
                   <div className='pt-3 border-t border-border flex justify-end'>
                     <Link
                       to={`/events/${ev._id}`}
-                      className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010] bg-[#A78BFA] px-4 py-2 text-xs font-semibold text-[#101010] hover:bg-[#8B5CF6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors'
+                      className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010] bg-[#101010] px-4 py-2 text-xs font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#101010] hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] focus-visible:ring-offset-1 transition-colors'
                     >
                       <span>View Details</span>
                       <ArrowRight size={14} />
@@ -652,7 +652,7 @@ export default function ExploreEvents() {
                 type='button'
                 disabled={page === 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-3.5 py-2 text-sm font-semibold text-primary hover:bg-primary-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-3.5 py-2 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#FFFFFF] disabled:hover:text-[#101010] transition-colors'
               >
                 <ChevronLeft size={16} />
                 <span>Previous</span>
@@ -667,7 +667,7 @@ export default function ExploreEvents() {
                 type='button'
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className='inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-3.5 py-2 text-sm font-semibold text-primary hover:bg-primary-bg disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010]/30 bg-[#FFFFFF] px-3.5 py-2 text-sm font-semibold text-[#101010] hover:bg-[#101010] hover:text-[#FFFFFF] hover:border-[#101010] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#FFFFFF] disabled:hover:text-[#101010] transition-colors'
               >
                 <span>Next</span>
                 <ChevronRight size={16} />
