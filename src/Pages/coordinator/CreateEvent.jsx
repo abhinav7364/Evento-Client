@@ -4,11 +4,12 @@ import { AlertCircle, ArrowLeft, ImagePlus } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { COORDINATOR_NAV_ITEMS } from './coordinatorNav';
 import { apiRequest } from '../../services/api';
-
-const MAX_BANNER_BYTES = 5 * 1024 * 1024;
-
-const INPUT_CLASS =
-  'w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15';
+import {
+  buildEventFormData,
+  EVENT_INPUT_CLASS,
+  validateEventBannerFile,
+  validateEventForm,
+} from './eventFormUtils';
 
 export default function CreateEvent() {
   const navigate = useNavigate();
@@ -19,14 +20,20 @@ export default function CreateEvent() {
     date: '',
     time: '',
     description: '',
+    category: 'General',
     fest: '',
-    fee: 0,
+    registrationOpenDate: '',
+    registrationCloseDate: '',
     participationType: 'individual',
-    maxParticipants: '',
     minTeamSize: 2,
     maxTeamSize: 4,
+    maxParticipants: '',
+    maxTeams: '',
+    isPaid: false,
+    fee: '',
   });
   const [bannerFile, setBannerFile] = useState(null);
+  const [bannerPreview, setBannerPreview] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,63 +49,51 @@ export default function CreateEvent() {
     loadFests();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (bannerPreview && bannerPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(bannerPreview);
+      }
+    };
+  }, [bannerPreview]);
+
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, type, checked, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
   };
 
   const handleBannerChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) {
+    const file = e.target.files?.[0] || null;
+    const validationError = validateEventBannerFile(file);
+    if (validationError) {
+      setError(validationError);
       setBannerFile(null);
-      return;
-    }
-
-    if (!file.type.startsWith('image/')) {
-      setError('Only image files are allowed for the event banner.');
-      setBannerFile(null);
-      e.target.value = '';
-      return;
-    }
-
-    if (file.size > MAX_BANNER_BYTES) {
-      setError('Banner image must be 5 MB or smaller.');
-      setBannerFile(null);
+      setBannerPreview('');
       e.target.value = '';
       return;
     }
 
     setError('');
     setBannerFile(file);
+    setBannerPreview(file ? URL.createObjectURL(file) : '');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const validationError = validateEventForm(formData);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setSaving(true);
     try {
-      const payload = new FormData();
-      payload.append('title', formData.title);
-      payload.append('venue', formData.venue);
-      payload.append('date', formData.date);
-      payload.append('time', formData.time);
-      payload.append('description', formData.description);
-      payload.append('fee', String(Number(formData.fee) || 0));
-      payload.append('participationType', formData.participationType);
-
-      if (formData.fest) {
-        payload.append('fest', formData.fest);
-      }
-      if (formData.maxParticipants) {
-        payload.append('maxParticipants', String(Number(formData.maxParticipants)));
-      }
-      if (formData.participationType === 'team') {
-        payload.append('minTeamSize', String(Number(formData.minTeamSize)));
-        payload.append('maxTeamSize', String(Number(formData.maxTeamSize)));
-      }
-      if (bannerFile) {
-        payload.append('banner', bannerFile);
-      }
-
+      const payload = buildEventFormData(formData, bannerFile, { includeFest: true });
       await apiRequest('/events/coordinator/events/add', {
         method: 'POST',
         body: payload,
@@ -110,6 +105,9 @@ export default function CreateEvent() {
       setSaving(false);
     }
   };
+
+  const showTeamSizes =
+    formData.participationType === 'team' || formData.participationType === 'both';
 
   return (
     <DashboardLayout title='Coordinator' roleLabel='Coordinator' navItems={COORDINATOR_NAV_ITEMS}>
@@ -157,13 +155,13 @@ export default function CreateEvent() {
                 value={formData.title}
                 onChange={handleChange}
                 required
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               />
             </div>
 
             <div className='sm:col-span-2'>
               <label htmlFor='create-venue' className='block text-sm font-medium text-text mb-1.5'>
-                Venue
+                Venue (campus location)
               </label>
               <input
                 id='create-venue'
@@ -171,7 +169,8 @@ export default function CreateEvent() {
                 value={formData.venue}
                 onChange={handleChange}
                 required
-                className={INPUT_CLASS}
+                placeholder='e.g. Main Auditorium, Block B'
+                className={EVENT_INPUT_CLASS}
               />
             </div>
 
@@ -186,7 +185,7 @@ export default function CreateEvent() {
                 value={formData.date}
                 onChange={handleChange}
                 required
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               />
             </div>
 
@@ -200,7 +199,24 @@ export default function CreateEvent() {
                 value={formData.time}
                 onChange={handleChange}
                 placeholder='10:00 AM'
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor='create-category'
+                className='block text-sm font-medium text-text mb-1.5'
+              >
+                Category
+              </label>
+              <input
+                id='create-category'
+                name='category'
+                value={formData.category}
+                onChange={handleChange}
+                placeholder='e.g. Tech, Cultural, Sports'
+                className={EVENT_INPUT_CLASS}
               />
             </div>
 
@@ -213,7 +229,7 @@ export default function CreateEvent() {
                 name='fest'
                 value={formData.fest}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               >
                 <option value=''>Standalone Event</option>
                 {fests.map((f) => (
@@ -222,6 +238,40 @@ export default function CreateEvent() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor='create-reg-open'
+                className='block text-sm font-medium text-text mb-1.5'
+              >
+                Registration Opens (optional)
+              </label>
+              <input
+                id='create-reg-open'
+                type='date'
+                name='registrationOpenDate'
+                value={formData.registrationOpenDate}
+                onChange={handleChange}
+                className={EVENT_INPUT_CLASS}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor='create-reg-close'
+                className='block text-sm font-medium text-text mb-1.5'
+              >
+                Registration Closes (optional)
+              </label>
+              <input
+                id='create-reg-close'
+                type='date'
+                name='registrationCloseDate'
+                value={formData.registrationCloseDate}
+                onChange={handleChange}
+                className={EVENT_INPUT_CLASS}
+              />
             </div>
 
             <div>
@@ -236,27 +286,12 @@ export default function CreateEvent() {
                 name='participationType'
                 value={formData.participationType}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               >
                 <option value='individual'>Individual</option>
                 <option value='team'>Team</option>
+                <option value='both'>Both</option>
               </select>
-            </div>
-
-            <div>
-              <label htmlFor='create-fee' className='block text-sm font-medium text-text mb-1.5'>
-                Fee (INR)
-              </label>
-              <input
-                id='create-fee'
-                type='number'
-                min='0'
-                step='0.01'
-                name='fee'
-                value={formData.fee}
-                onChange={handleChange}
-                className={INPUT_CLASS}
-              />
             </div>
 
             <div>
@@ -270,14 +305,119 @@ export default function CreateEvent() {
                 name='maxParticipants'
                 value={formData.maxParticipants}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               />
             </div>
+
+            {showTeamSizes && (
+              <>
+                <div>
+                  <label
+                    htmlFor='create-min-team'
+                    className='block text-sm font-medium text-text mb-1.5'
+                  >
+                    Min Team Size
+                  </label>
+                  <input
+                    id='create-min-team'
+                    type='number'
+                    min='1'
+                    name='minTeamSize'
+                    value={formData.minTeamSize}
+                    onChange={handleChange}
+                    required
+                    className={EVENT_INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor='create-max-team'
+                    className='block text-sm font-medium text-text mb-1.5'
+                  >
+                    Max Team Size
+                  </label>
+                  <input
+                    id='create-max-team'
+                    type='number'
+                    min='1'
+                    name='maxTeamSize'
+                    value={formData.maxTeamSize}
+                    onChange={handleChange}
+                    required
+                    className={EVENT_INPUT_CLASS}
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label
+                htmlFor='create-max-teams'
+                className='block text-sm font-medium text-text mb-1.5'
+              >
+                Max Teams (optional)
+              </label>
+              <input
+                id='create-max-teams'
+                type='number'
+                min='1'
+                name='maxTeams'
+                value={formData.maxTeams}
+                onChange={handleChange}
+                className={EVENT_INPUT_CLASS}
+              />
+            </div>
+
+            <div className='flex items-end pb-1'>
+              <label
+                htmlFor='create-is-paid'
+                className='inline-flex items-center gap-2.5 text-sm font-medium text-text cursor-pointer'
+              >
+                <input
+                  id='create-is-paid'
+                  type='checkbox'
+                  name='isPaid'
+                  checked={formData.isPaid}
+                  onChange={handleChange}
+                  className='h-4 w-4 rounded border-border-strong text-primary focus:ring-primary'
+                />
+                <span>Paid Event</span>
+              </label>
+            </div>
+
+            {formData.isPaid && (
+              <div className='sm:col-span-2'>
+                <label htmlFor='create-fee' className='block text-sm font-medium text-text mb-1.5'>
+                  Fee (INR)
+                </label>
+                <input
+                  id='create-fee'
+                  type='number'
+                  min='1'
+                  step='0.01'
+                  name='fee'
+                  value={formData.fee}
+                  onChange={handleChange}
+                  required
+                  className={EVENT_INPUT_CLASS}
+                />
+              </div>
+            )}
 
             <div className='sm:col-span-2'>
               <label htmlFor='create-banner' className='block text-sm font-medium text-text mb-1.5'>
                 Event Banner (optional, image up to 5 MB)
               </label>
+              {bannerPreview && (
+                <div className='mb-3 rounded-xl border border-border overflow-hidden bg-bg/50'>
+                  <img
+                    src={bannerPreview}
+                    alt='Selected event banner preview'
+                    className='w-full h-40 object-cover'
+                  />
+                </div>
+              )}
               <div className='rounded-lg border border-dashed border-border-strong bg-bg/50 p-3.5 space-y-2'>
                 <div className='flex items-center gap-2 text-xs text-text-muted'>
                   <ImagePlus size={16} className='text-primary shrink-0' />
@@ -303,7 +443,7 @@ export default function CreateEvent() {
                 rows={3}
                 value={formData.description}
                 onChange={handleChange}
-                className={INPUT_CLASS}
+                className={EVENT_INPUT_CLASS}
               />
             </div>
           </div>
