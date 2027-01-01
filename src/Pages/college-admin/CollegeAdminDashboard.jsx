@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -97,14 +97,14 @@ export default function CollegeAdminDashboard() {
           <div className='flex flex-wrap items-center gap-2.5'>
             <Link
               to='/college-admin/fests'
-              className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+              className='inline-flex items-center gap-2 rounded-lg bg-[#101010] border border-[#101010] px-4 py-2 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#27C77B] hover:bg-[#292929] transition-colors'
             >
               <Sparkles size={16} />
               <span>Manage Fests</span>
             </Link>
             <Link
               to='/college-admin/coordinators'
-              className='inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              className='inline-flex items-center gap-2 rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
             >
               <span>Manage Coordinators</span>
             </Link>
@@ -125,7 +125,7 @@ export default function CollegeAdminDashboard() {
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'>
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Building2 size={16} className='text-primary' />
+              <Building2 size={16} className='text-[#27C77B]' />
               <span>College ID</span>
             </div>
             <div className='mt-2 text-2xl sm:text-3xl font-bold text-text truncate'>
@@ -138,7 +138,7 @@ export default function CollegeAdminDashboard() {
 
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Sparkles size={16} className='text-primary' />
+              <Sparkles size={16} className='text-[#27C77B]' />
               <span>Fests</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -151,7 +151,7 @@ export default function CollegeAdminDashboard() {
 
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Users size={16} className='text-primary' />
+              <Users size={16} className='text-[#27C77B]' />
               <span>Coordinators</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -164,7 +164,7 @@ export default function CollegeAdminDashboard() {
 
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Calendar size={16} className='text-primary' />
+              <Calendar size={16} className='text-[#27C77B]' />
               <span>College Events</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -186,20 +186,20 @@ export default function CollegeAdminDashboard() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className='group rounded-xl border border-border bg-surface p-5 shadow-xs flex items-start justify-between gap-4 hover:border-primary transition-colors'
+                  className='group rounded-xl border border-border bg-surface p-5 shadow-xs flex items-start justify-between gap-4 hover:border-[#101010] transition-colors'
                 >
                   <div className='space-y-1.5'>
-                    <div className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-bg text-primary'>
+                    <div className='inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#FFDF38] border border-[#101010]/15 text-[#101010]'>
                       <Icon size={18} />
                     </div>
-                    <h3 className='text-base font-bold text-text group-hover:text-primary transition-colors'>
+                    <h3 className='text-base font-bold text-[#101010] group-hover:text-[#27C77B] transition-colors'>
                       {item.title}
                     </h3>
                     <p className='text-sm text-text-muted'>{item.description}</p>
                   </div>
                   <ArrowRight
                     size={16}
-                    className='shrink-0 mt-1 text-text-subtle group-hover:text-primary transition-colors'
+                    className='shrink-0 mt-1 text-[#101010]/45 group-hover:text-[#27C77B] transition-colors'
                   />
                 </Link>
               );
@@ -213,7 +213,7 @@ export default function CollegeAdminDashboard() {
             <h2 className='text-lg sm:text-xl font-bold text-text'>Recent Fests</h2>
             <Link
               to='/college-admin/fests'
-              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-[#101010] hover:text-[#27C77B] hover:underline transition-colors'
             >
               <span>View All Fests</span>
               <ArrowRight size={15} />
@@ -259,7 +259,7 @@ export default function CollegeAdminDashboard() {
                     <div className='pt-3 border-t border-border flex flex-wrap gap-2'>
                       <Link
                         to='/college-admin/assignments'
-                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        className='inline-flex items-center rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
                         Assign Coordinators
                       </Link>

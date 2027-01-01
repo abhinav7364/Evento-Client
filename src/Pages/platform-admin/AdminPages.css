@@ -23,7 +23,7 @@
 .admin-header h1 {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #1e1b4b;
+  color: #101010;
   margin-bottom: 4px;
 }
 
@@ -53,18 +53,20 @@
 }
 
 .admin-link-btn:hover {
-  border-color: #6d28d9;
-  color: #6d28d9;
+  border-color: #101010;
+  background-color: #f7f7f5;
+  color: #101010;
 }
 
 .admin-link-btn.primary {
-  background-color: #6d28d9;
-  border-color: #6d28d9;
+  background-color: #101010;
+  border-color: #101010;
   color: #ffffff;
+  box-shadow: 2px 2px 0px #27c77b;
 }
 
 .admin-link-btn.primary:hover {
-  background-color: #5b21b6;
+  background-color: #292929;
   color: #ffffff;
 }
 
@@ -96,7 +98,7 @@
 .stat-value {
   font-size: 2rem;
   font-weight: 800;
-  color: #1e1b4b;
+  color: #101010;
 }
 
 .admin-grid {

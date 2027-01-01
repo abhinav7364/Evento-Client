@@ -1,12 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, Sparkles, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { apiRequest, clearAuthSession } from '../services/api';
+
+function EventoLogoMark({ className = 'w-7 h-7' }) {
+  return (
+    <svg aria-hidden='true' viewBox='0 0 32 32' fill='none' className={className}>
+      <rect
+        x='4'
+        y='6'
+        width='24'
+        height='22'
+        rx='5'
+        fill='#FFFFFF'
+        stroke='#101010'
+        strokeWidth='2.2'
+      />
+      <path d='M4 13H28' stroke='#101010' strokeWidth='2.2' />
+      <path
+        d='M10.5 3.5V8M21.5 3.5V8'
+        stroke='#27C77B'
+        strokeWidth='2.5'
+        strokeLinecap='round'
+      />
+      <rect x='8.5' y='16.5' width='3.5' height='3.5' rx='1' fill='#101010' />
+      <rect x='14.25' y='16.5' width='3.5' height='3.5' rx='1' fill='#27C77B' />
+      <rect x='20' y='16.5' width='3.5' height='3.5' rx='1' fill='#101010' />
+      <rect x='8.5' y='21.5' width='3.5' height='3.5' rx='1' fill='#101010' />
+      <rect x='14.25' y='21.5' width='3.5' height='3.5' rx='1' fill='#FFDF38' />
+    </svg>
+  );
+}
 
 export default function DashboardLayout({ title, roleLabel, navItems = [], children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
 
   const handleLogout = async () => {
     clearAuthSession();
@@ -25,6 +65,8 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
     return location.pathname === to || location.pathname.startsWith(`${to}/`);
   };
 
+  const displayRole = roleLabel || title;
+
   const renderSidebarBody = (onLinkClick) => (
     <>
       <div>
@@ -32,12 +74,10 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
           <Link
             to='/'
             onClick={onLinkClick}
-            className='inline-flex items-center gap-2.5 text-white font-bold text-lg tracking-tight hover:opacity-90 transition-opacity'
+            className='inline-flex items-center gap-2.5 text-[#FFFFFF] font-extrabold text-xl tracking-tight hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDF38] rounded-lg transition-opacity'
           >
-            <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-white shadow-xs'>
-              <Sparkles size={16} />
-            </span>
-            <span>EVENTO</span>
+            <EventoLogoMark className='w-8 h-8 shrink-0' />
+            <span>Evento</span>
           </Link>
 
           {onLinkClick && (
@@ -45,16 +85,20 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
               type='button'
               onClick={onLinkClick}
               aria-label='Close navigation menu'
-              className='lg:hidden inline-flex items-center justify-center p-1.5 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition-colors'
+              className='lg:hidden inline-flex items-center justify-center p-1.5 rounded-lg text-[#F7F7F5]/75 hover:text-[#FFFFFF] hover:bg-[#FFFFFF]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDF38] transition-colors cursor-pointer'
             >
               <X size={20} />
             </button>
           )}
         </div>
 
-        <div className='mt-1.5 mb-6 text-xs font-medium text-purple-200/80'>
-          {roleLabel || title}
-        </div>
+        {displayRole && (
+          <div className='mt-3 mb-6'>
+            <span className='inline-flex items-center rounded-full bg-[#FFFFFF]/10 border border-[#FFFFFF]/15 px-2.5 py-0.5 text-xs font-semibold text-[#FFDF38]'>
+              {displayRole}
+            </span>
+          </div>
+        )}
 
         <nav className='flex flex-col gap-1.5' aria-label='Dashboard navigation'>
           {navItems.map((item) => {
@@ -64,10 +108,11 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
                 key={item.to}
                 to={item.to}
                 onClick={onLinkClick}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDF38] ${
                   active
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-purple-100/85 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#27C77B] text-[#101010] font-bold'
+                    : 'text-[#F7F7F5]/80 font-medium hover:bg-[#FFFFFF]/10 hover:text-[#FFFFFF]'
                 }`}
               >
                 {item.icon}
@@ -81,7 +126,7 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
       <button
         type='button'
         onClick={handleLogout}
-        className='flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-lg border border-white/20 text-sm font-semibold text-white hover:bg-white/10 transition-colors'
+        className='flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl border border-[#FFFFFF]/20 bg-[#FFFFFF]/5 text-sm font-semibold text-[#FFFFFF] hover:bg-red-500/15 hover:border-red-400/50 hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFDF38] transition-colors cursor-pointer'
       >
         <LogOut size={16} />
         <span>Logout</span>
@@ -90,27 +135,27 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
   );
 
   return (
-    <div className='min-h-screen bg-bg text-text font-sans lg:grid lg:grid-cols-[256px_1fr]'>
+    <div className='min-h-screen bg-[#F7F7F5] text-[#101010] font-sans lg:grid lg:grid-cols-[260px_1fr]'>
       {/* Desktop Sticky Sidebar */}
-      <aside className='hidden lg:flex lg:flex-col lg:justify-between lg:sticky lg:top-0 lg:h-screen bg-[#211A2D] text-white border-r border-white/10 p-5 gap-6 overflow-y-auto'>
+      <aside className='hidden lg:flex lg:flex-col lg:justify-between lg:sticky lg:top-0 lg:h-screen bg-[#1C1C1E] text-[#FFFFFF] border-r border-[#FFFFFF]/10 p-5 gap-6 overflow-y-auto'>
         {renderSidebarBody(undefined)}
       </aside>
 
       {/* Mobile Compact Header */}
-      <header className='lg:hidden sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-border px-4 h-14 flex items-center justify-between gap-3'>
+      <header className='lg:hidden sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#101010]/10 px-4 h-14 flex items-center justify-between gap-3'>
         <div className='flex items-center gap-2.5 min-w-0'>
           <Link
             to='/'
-            className='inline-flex items-center gap-2 text-text font-bold text-base tracking-tight'
+            className='inline-flex items-center gap-2 text-[#101010] font-extrabold text-lg tracking-tight shrink-0'
           >
-            <span className='inline-flex items-center justify-center w-7 h-7 rounded-md bg-primary text-white'>
-              <Sparkles size={14} />
-            </span>
-            <span>EVENTO</span>
+            <EventoLogoMark className='w-7 h-7' />
+            <span>Evento</span>
           </Link>
-          <span className='text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-bg text-primary truncate'>
-            {roleLabel || title}
-          </span>
+          {displayRole && (
+            <span className='text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFDF38] border border-[#101010]/15 text-[#101010] truncate'>
+              {displayRole}
+            </span>
+          )}
         </div>
 
         <button
@@ -118,7 +163,8 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
           onClick={() => setMobileOpen(true)}
           aria-label='Open navigation menu'
           aria-expanded={mobileOpen}
-          className='inline-flex items-center justify-center p-2 rounded-lg border border-border text-text hover:bg-primary-bg hover:text-primary transition-colors'
+          aria-controls='dashboard-mobile-drawer'
+          className='inline-flex items-center justify-center p-2 rounded-lg border border-[#101010]/15 text-[#101010] hover:bg-[#F7F7F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#101010] transition-colors cursor-pointer'
         >
           <Menu size={20} />
         </button>
@@ -126,13 +172,16 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
 
       {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
-        <div className='lg:hidden fixed inset-0 z-50 flex'>
+        <div
+          id='dashboard-mobile-drawer'
+          className='lg:hidden fixed inset-0 z-50 flex'
+        >
           <div
-            className='fixed inset-0 bg-black/50 backdrop-blur-[1px]'
+            className='fixed inset-0 bg-[#101010]/55 backdrop-blur-[1px]'
             onClick={() => setMobileOpen(false)}
             aria-hidden='true'
           />
-          <aside className='relative z-10 w-72 max-w-[85vw] h-full bg-[#211A2D] text-white p-5 flex flex-col justify-between gap-6 overflow-y-auto shadow-xl'>
+          <aside className='relative z-10 w-72 max-w-[85vw] h-full bg-[#1C1C1E] text-[#FFFFFF] p-5 flex flex-col justify-between gap-6 overflow-y-auto shadow-xl'>
             {renderSidebarBody(() => setMobileOpen(false))}
           </aside>
         </div>

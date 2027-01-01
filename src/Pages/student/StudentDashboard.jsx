@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -80,14 +80,14 @@ export default function StudentDashboard() {
           <div className='flex flex-wrap items-center gap-2.5'>
             <Link
               to='/events'
-              className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+              className='inline-flex items-center gap-2 rounded-lg bg-[#101010] border border-[#101010] px-4 py-2 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#27C77B] hover:bg-[#292929] transition-colors'
             >
               <Compass size={16} />
               <span>Explore Events</span>
             </Link>
             <Link
               to='/student/registrations'
-              className='inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              className='inline-flex items-center gap-2 rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
             >
               <span>My Registrations</span>
             </Link>
@@ -108,7 +108,7 @@ export default function StudentDashboard() {
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'>
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <ClipboardList size={16} className='text-primary' />
+              <ClipboardList size={16} className='text-[#27C77B]' />
               <span>Total Registrations</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -143,7 +143,7 @@ export default function StudentDashboard() {
             <h2 className='text-lg sm:text-xl font-bold text-text'>Upcoming Confirmed Events</h2>
             <Link
               to='/student/registrations'
-              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-[#101010] hover:text-[#27C77B] hover:underline transition-colors'
             >
               <span>All Registrations</span>
               <ArrowRight size={15} />
@@ -177,7 +177,7 @@ export default function StudentDashboard() {
                     <div className='space-y-1.5 text-sm text-text-muted'>
                       {reg.event?.date && (
                         <div className='flex items-center gap-2'>
-                          <Calendar size={14} className='shrink-0 text-primary' />
+                          <Calendar size={14} className='shrink-0 text-[#27C77B]' />
                           <span>
                             {new Date(reg.event.date).toLocaleDateString()}
                             {reg.event?.time ? ` • ${reg.event.time}` : ''}
@@ -186,19 +186,19 @@ export default function StudentDashboard() {
                       )}
                       {!reg.event?.date && reg.event?.time && (
                         <div className='flex items-center gap-2'>
-                          <Clock size={14} className='shrink-0 text-primary' />
+                          <Clock size={14} className='shrink-0 text-[#27C77B]' />
                           <span>{reg.event.time}</span>
                         </div>
                       )}
                       {reg.event?.venue && (
                         <div className='flex items-center gap-2'>
-                          <MapPin size={14} className='shrink-0 text-primary' />
+                          <MapPin size={14} className='shrink-0 text-[#27C77B]' />
                           <span>{reg.event.venue}</span>
                         </div>
                       )}
                       {reg.registrationCode && (
                         <div className='flex items-center gap-2'>
-                          <Ticket size={14} className='shrink-0 text-primary' />
+                          <Ticket size={14} className='shrink-0 text-[#27C77B]' />
                           <span>
                             Code: <span className='font-medium text-text'>{reg.registrationCode}</span>
                           </span>
@@ -211,7 +211,7 @@ export default function StudentDashboard() {
                     {reg.event?._id && (
                       <Link
                         to={`/events/${reg.event._id}`}
-                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        className='inline-flex items-center rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
                         View Event
                       </Link>
@@ -219,7 +219,7 @@ export default function StudentDashboard() {
                     {reg.team?._id && (
                       <Link
                         to={`/student/teams/${reg.team._id}`}
-                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        className='inline-flex items-center rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
                         Manage Team
                       </Link>
@@ -237,7 +237,7 @@ export default function StudentDashboard() {
             <h2 className='text-lg sm:text-xl font-bold text-text'>Recent Registrations</h2>
             <Link
               to='/student/registrations'
-              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-[#101010] hover:text-[#27C77B] hover:underline transition-colors'
             >
               <span>View All</span>
               <ArrowRight size={15} />
@@ -257,7 +257,7 @@ export default function StudentDashboard() {
               {registrations.slice(0, 3).map((reg) => {
                 const badgeClass =
                   STATUS_BADGE_CLASSES[reg.status] ||
-                  'bg-primary-bg text-primary border-border';
+                  'bg-[#FFDF38]/60 text-[#101010] border-[#101010]/15';
                 return (
                   <article
                     key={reg._id}
@@ -294,7 +294,7 @@ export default function StudentDashboard() {
                       {reg.event?._id && (
                         <Link
                           to={`/events/${reg.event._id}`}
-                          className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                          className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                         >
                           <span>View Event</span>
                         </Link>
@@ -302,7 +302,7 @@ export default function StudentDashboard() {
                       {reg.team?._id && (
                         <Link
                           to={`/student/teams/${reg.team._id}`}
-                          className='inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                          className='inline-flex items-center gap-1.5 rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                         >
                           <span>Manage Team</span>
                         </Link>

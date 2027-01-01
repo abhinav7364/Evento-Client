@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -57,14 +57,14 @@ export default function CoordinatorDashboard() {
           <div className='flex flex-wrap items-center gap-2.5'>
             <Link
               to='/coordinator/events/create'
-              className='inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark transition-colors shadow-xs'
+              className='inline-flex items-center gap-2 rounded-lg bg-[#101010] border border-[#101010] px-4 py-2 text-sm font-semibold text-[#FFFFFF] shadow-[2px_2px_0px_#27C77B] hover:bg-[#292929] transition-colors'
             >
               <PlusCircle size={16} />
               <span>Create Event</span>
             </Link>
             <Link
               to='/coordinator/events'
-              className='inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+              className='inline-flex items-center gap-2 rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
             >
               <span>My Events</span>
             </Link>
@@ -85,7 +85,7 @@ export default function CoordinatorDashboard() {
         <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'>
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Sparkles size={16} className='text-primary' />
+              <Sparkles size={16} className='text-[#27C77B]' />
               <span>Assigned Fests</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -95,7 +95,7 @@ export default function CoordinatorDashboard() {
 
           <div className='rounded-xl border border-border bg-surface p-5 shadow-xs'>
             <div className='flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-muted'>
-              <Calendar size={16} className='text-primary' />
+              <Calendar size={16} className='text-[#27C77B]' />
               <span>Manageable Events</span>
             </div>
             <div className='mt-2 text-3xl font-bold text-text'>
@@ -187,7 +187,7 @@ export default function CoordinatorDashboard() {
             <h2 className='text-lg sm:text-xl font-bold text-text'>My Assigned Events</h2>
             <Link
               to='/coordinator/events'
-              className='inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark hover:underline'
+              className='inline-flex items-center gap-1.5 text-sm font-semibold text-[#101010] hover:text-[#27C77B] hover:underline transition-colors'
             >
               <span>View All</span>
               <ArrowRight size={15} />
@@ -231,13 +231,13 @@ export default function CoordinatorDashboard() {
                     <div className='pt-3 border-t border-border flex flex-wrap gap-2'>
                       <Link
                         to={`/coordinator/events/${ev._id}/edit`}
-                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        className='inline-flex items-center rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
                         Edit
                       </Link>
                       <Link
                         to={`/coordinator/events/${ev._id}/registrations`}
-                        className='inline-flex items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+                        className='inline-flex items-center rounded-lg border border-[#101010]/20 bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
                       >
                         Registrations
                       </Link>
