@@ -32,10 +32,16 @@ function EventoLogoMark({ className = 'w-7 h-7' }) {
   );
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function DashboardLayout({ title, roleLabel, navItems = [], children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const drawerRef = useRef(null);
+  const headerRef = useRef(null);
+  const mainRef = useRef(null);
   const wasOpenRef = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,16 +58,54 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
     wasOpenRef.current = true;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const backgroundNodes = [headerRef.current, mainRef.current].filter(Boolean);
+    backgroundNodes.forEach((node) => {
+      node.inert = true;
+      node.setAttribute('inert', '');
+    });
+
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
+        return;
+      }
+
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = Array.from(
+          drawerRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.getClientRects().length > 0);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey) {
+          if (active === first || !drawerRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !drawerRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      backgroundNodes.forEach((node) => {
+        node.inert = false;
+        node.removeAttribute('inert');
+      });
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileOpen]);
@@ -161,7 +205,10 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
       </aside>
 
       {/* Mobile Compact Header */}
-      <header className='lg:hidden sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#101010]/10 px-4 h-14 flex items-center justify-between gap-3'>
+      <header
+        ref={headerRef}
+        className='lg:hidden sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#101010]/10 px-4 h-14 flex items-center justify-between gap-3'
+      >
         <div className='flex items-center gap-2.5 min-w-0'>
           <Link
             to='/'
@@ -204,14 +251,19 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
             onClick={() => setMobileOpen(false)}
             aria-hidden='true'
           />
-          <aside className='relative z-10 w-72 max-w-[85vw] h-full bg-[#1C1C1E] text-[#FFFFFF] p-5 flex flex-col justify-between gap-6 overflow-y-auto shadow-xl'>
+          <aside
+            ref={drawerRef}
+            className='relative z-10 w-72 max-w-[85vw] h-full bg-[#1C1C1E] text-[#FFFFFF] p-5 flex flex-col justify-between gap-6 overflow-y-auto shadow-xl'
+          >
             {renderSidebarBody(() => setMobileOpen(false))}
           </aside>
         </div>
       )}
 
       {/* Main Content */}
-      <main className='min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7'>{children}</main>
+      <main ref={mainRef} className='min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7'>
+        {children}
+      </main>
     </div>
   );
 }
