@@ -1,7 +1,7 @@
 export const MAX_BANNER_BYTES = 5 * 1024 * 1024;
 
 export const EVENT_INPUT_CLASS =
-  'w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-text-subtle focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15';
+  'w-full rounded-xl border border-[#101010]/20 bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:outline-none focus:border-[#27C77B] focus:ring-3 focus:ring-[#27C77B]/20 transition-colors';
 
 export function toDateInputValue(value) {
   if (!value) return '';

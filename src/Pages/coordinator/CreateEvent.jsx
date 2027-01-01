@@ -114,16 +114,16 @@ export default function CreateEvent() {
       <div className='space-y-6'>
         <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
           <div>
-            <h1 className='text-2xl sm:text-3xl font-bold text-text tracking-tight'>
+            <h1 className='text-2xl sm:text-3xl font-bold text-[#101010] tracking-tight'>
               Create Event
             </h1>
-            <p className='text-sm text-text-muted mt-1'>
+            <p className='text-sm text-[#101010]/70 mt-1'>
               Add a new event under your assigned fest or college.
             </p>
           </div>
           <Link
             to='/coordinator/events'
-            className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-text hover:border-primary hover:text-primary transition-colors'
+            className='inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-[#101010]/25 bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#101010] hover:border-[#101010] hover:bg-[#F7F7F5] transition-colors'
           >
             <ArrowLeft size={16} />
             <span>Back to My Events</span>
@@ -133,7 +133,7 @@ export default function CreateEvent() {
         {error && (
           <div
             role='alert'
-            className='max-w-2xl flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
+            className='max-w-3xl flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700'
           >
             <AlertCircle size={17} className='shrink-0 mt-0.5' />
             <span>{error}</span>
@@ -142,11 +142,11 @@ export default function CreateEvent() {
 
         <form
           onSubmit={handleSubmit}
-          className='max-w-2xl rounded-xl border border-border bg-surface p-6 shadow-xs space-y-4'
+          className='max-w-3xl rounded-2xl border border-[#101010]/12 bg-[#FFFFFF] p-6 sm:p-8 shadow-xs space-y-6'
         >
-          <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
             <div className='sm:col-span-2'>
-              <label htmlFor='create-title' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-title' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Title
               </label>
               <input
@@ -160,7 +160,7 @@ export default function CreateEvent() {
             </div>
 
             <div className='sm:col-span-2'>
-              <label htmlFor='create-venue' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-venue' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Venue (campus location)
               </label>
               <input
@@ -175,7 +175,7 @@ export default function CreateEvent() {
             </div>
 
             <div>
-              <label htmlFor='create-date' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-date' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Date
               </label>
               <input
@@ -190,7 +190,7 @@ export default function CreateEvent() {
             </div>
 
             <div>
-              <label htmlFor='create-time' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-time' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Time
               </label>
               <input
@@ -206,7 +206,7 @@ export default function CreateEvent() {
             <div>
               <label
                 htmlFor='create-category'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-semibold text-[#101010] mb-1.5'
               >
                 Category
               </label>
@@ -221,7 +221,7 @@ export default function CreateEvent() {
             </div>
 
             <div>
-              <label htmlFor='create-fest' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-fest' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Fest (optional)
               </label>
               <select
@@ -243,7 +243,7 @@ export default function CreateEvent() {
             <div>
               <label
                 htmlFor='create-reg-open'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-semibold text-[#101010] mb-1.5'
               >
                 Registration Opens (optional)
               </label>
@@ -260,7 +260,7 @@ export default function CreateEvent() {
             <div>
               <label
                 htmlFor='create-reg-close'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-semibold text-[#101010] mb-1.5'
               >
                 Registration Closes (optional)
               </label>
@@ -277,7 +277,7 @@ export default function CreateEvent() {
             <div>
               <label
                 htmlFor='create-participation'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-semibold text-[#101010] mb-1.5'
               >
                 Participation Type
               </label>
@@ -295,7 +295,7 @@ export default function CreateEvent() {
             </div>
 
             <div>
-              <label htmlFor='create-max' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-max' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Max Participants (optional)
               </label>
               <input
@@ -314,7 +314,7 @@ export default function CreateEvent() {
                 <div>
                   <label
                     htmlFor='create-min-team'
-                    className='block text-sm font-medium text-text mb-1.5'
+                    className='block text-sm font-semibold text-[#101010] mb-1.5'
                   >
                     Min Team Size
                   </label>
@@ -333,7 +333,7 @@ export default function CreateEvent() {
                 <div>
                   <label
                     htmlFor='create-max-team'
-                    className='block text-sm font-medium text-text mb-1.5'
+                    className='block text-sm font-semibold text-[#101010] mb-1.5'
                   >
                     Max Team Size
                   </label>
@@ -352,7 +352,7 @@ export default function CreateEvent() {
                 <div>
                   <label
                     htmlFor='create-max-teams'
-                    className='block text-sm font-medium text-text mb-1.5'
+                    className='block text-sm font-semibold text-[#101010] mb-1.5'
                   >
                     Max Teams (optional)
                   </label>
@@ -372,7 +372,7 @@ export default function CreateEvent() {
             <div className='flex items-end pb-1'>
               <label
                 htmlFor='create-is-paid'
-                className='inline-flex items-center gap-2.5 text-sm font-medium text-text cursor-pointer'
+                className='inline-flex items-center gap-2.5 text-sm font-semibold text-[#101010] cursor-pointer'
               >
                 <input
                   id='create-is-paid'
@@ -380,7 +380,7 @@ export default function CreateEvent() {
                   name='isPaid'
                   checked={formData.isPaid}
                   onChange={handleChange}
-                  className='h-4 w-4 rounded border-border-strong text-primary focus:ring-primary'
+                  className='h-4 w-4 rounded border-[#101010]/30 accent-[#27C77B] focus:ring-[#27C77B]'
                 />
                 <span>Paid Event</span>
               </label>
@@ -388,7 +388,7 @@ export default function CreateEvent() {
 
             {formData.isPaid && (
               <div className='sm:col-span-2'>
-                <label htmlFor='create-fee' className='block text-sm font-medium text-text mb-1.5'>
+                <label htmlFor='create-fee' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                   Fee (INR)
                 </label>
                 <input
@@ -405,22 +405,22 @@ export default function CreateEvent() {
               </div>
             )}
 
-            <div className='sm:col-span-2'>
-              <label htmlFor='create-banner' className='block text-sm font-medium text-text mb-1.5'>
+            <div className='sm:col-span-2 pt-2 border-t border-[#101010]/10'>
+              <label htmlFor='create-banner' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Event Banner (optional, image up to 5 MB)
               </label>
               {bannerPreview && (
-                <div className='mb-3 rounded-xl border border-border overflow-hidden bg-bg/50'>
+                <div className='mb-3 rounded-xl border border-[#101010]/12 overflow-hidden bg-[#F7F7F5]'>
                   <img
                     src={bannerPreview}
                     alt='Selected event banner preview'
-                    className='w-full h-40 object-cover'
+                    className='w-full h-44 object-cover'
                   />
                 </div>
               )}
-              <div className='rounded-lg border border-dashed border-border-strong bg-bg/50 p-3.5 space-y-2'>
-                <div className='flex items-center gap-2 text-xs text-text-muted'>
-                  <ImagePlus size={16} className='text-primary shrink-0' />
+              <div className='rounded-xl border border-dashed border-[#101010]/25 bg-[#F7F7F5] p-4 space-y-2.5'>
+                <div className='flex items-center gap-2 text-xs font-medium text-[#101010]/75'>
+                  <ImagePlus size={16} className='text-[#27C77B] shrink-0' />
                   <span>{bannerFile ? bannerFile.name : 'Choose an image file (PNG, JPG, WebP)'}</span>
                 </div>
                 <input
@@ -428,13 +428,13 @@ export default function CreateEvent() {
                   type='file'
                   accept='image/*'
                   onChange={handleBannerChange}
-                  className='block w-full text-xs text-text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-primary-bg file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/15'
+                  className='block w-full text-xs text-[#101010]/75 file:mr-3 file:rounded-lg file:border file:border-[#101010] file:bg-[#101010] file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-[#FFFFFF] hover:file:bg-[#292929] file:cursor-pointer'
                 />
               </div>
             </div>
 
             <div className='sm:col-span-2'>
-              <label htmlFor='create-desc' className='block text-sm font-medium text-text mb-1.5'>
+              <label htmlFor='create-desc' className='block text-sm font-semibold text-[#101010] mb-1.5'>
                 Description
               </label>
               <textarea
@@ -448,11 +448,11 @@ export default function CreateEvent() {
             </div>
           </div>
 
-          <div className='pt-2'>
+          <div className='pt-4 border-t border-[#101010]/10'>
             <button
               type='submit'
               disabled={saving}
-              className='inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-xs'
+              className='inline-flex items-center justify-center rounded-xl bg-[#101010] border border-[#101010] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-[3px_3px_0px_#27C77B] hover:bg-[#292929] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer'
             >
               {saving ? 'Creating...' : 'Create Event'}
             </button>
