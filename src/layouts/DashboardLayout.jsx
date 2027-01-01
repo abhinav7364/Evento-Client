@@ -122,10 +122,16 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
     }
   };
 
-  const isNavItemActive = (to) => {
+  const matchesNavPath = (to) => {
     if (to === '/') return location.pathname === '/';
     return location.pathname === to || location.pathname.startsWith(`${to}/`);
   };
+
+  const activeNavTo = navItems
+    .filter((item) => matchesNavPath(item.to))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to;
+
+  const isNavItemActive = (to) => to === activeNavTo;
 
   const displayRole = roleLabel || title;
 
