@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { apiRequest, clearAuthSession } from '../services/api';
 import { useAuth } from '../context/useAuth';
 
@@ -47,7 +47,6 @@ function EventoLogoMark({ className = 'w-7 h-7' }) {
 
 export default function PublicLayout() {
   const [openMenuPath, setOpenMenuPath] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const navItemRefs = useRef({});
   const indicatorRef = useRef(null);
   const location = useLocation();
@@ -124,13 +123,6 @@ export default function PublicLayout() {
     }`;
 
   const closeMobileMenu = () => setOpenMenuPath(null);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const q = searchTerm.trim();
-    closeMobileMenu();
-    navigate(q ? `/events?search=${encodeURIComponent(q)}` : '/events');
-  };
 
   const handleLogout = async () => {
     clearAuthSession();
@@ -209,57 +201,40 @@ export default function PublicLayout() {
               />
             </nav>
 
-            {/* Right: Search + Authentication Actions */}
-            <div className='hidden md:flex items-center gap-4 shrink-0'>
-              <form onSubmit={handleSearchSubmit} className='relative hidden lg:block'>
-                <Search
-                  size={15}
-                  className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#101010]/45'
-                />
-                <input
-                  type='search'
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder='Search events...'
-                  aria-label='Search events'
-                  className='w-48 xl:w-56 rounded-full border border-[#101010]/15 bg-[#F7F7F5] pl-9 pr-3.5 py-1.5 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:outline-none focus:border-[#101010]/40 focus:bg-[#FFFFFF] transition-colors'
-                />
-              </form>
-
-              <div className='flex items-center gap-3'>
-                {isAuthenticated && dashboardRoute ? (
-                  <>
-                    <Link
-                      to={dashboardRoute}
-                      className='px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#27C77B] text-[#101010] border border-[#101010] hover:bg-[#22b56f] transition-colors'
-                    >
-                      Dashboard
-                    </Link>
-                    <button
-                      type='button'
-                      onClick={handleLogout}
-                      className='px-4 py-1.5 rounded-lg text-sm font-medium bg-[#FFFFFF] text-[#101010] border border-[#101010]/20 hover:bg-[#F7F7F5] transition-colors'
-                    >
-                      Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to='/login'
-                      className='px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#27C77B] text-[#101010] border border-[#101010] hover:bg-[#22b56f] transition-colors'
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      to='/register'
-                      className='px-4 py-1.5 rounded-lg text-sm font-medium bg-[#FFFFFF] text-[#101010] border border-[#101010]/20 hover:bg-[#F7F7F5] transition-colors'
-                    >
-                      Sign Up
-                    </Link>
-                  </>
-                )}
-              </div>
+            {/* Right: Authentication Actions */}
+            <div className='hidden md:flex items-center gap-3 shrink-0'>
+              {isAuthenticated && dashboardRoute ? (
+                <>
+                  <Link
+                    to={dashboardRoute}
+                    className='px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#27C77B] text-[#101010] border border-[#101010] hover:bg-[#22b56f] transition-colors'
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    type='button'
+                    onClick={handleLogout}
+                    className='px-4 py-1.5 rounded-lg text-sm font-medium bg-[#FFFFFF] text-[#101010] border border-[#101010]/20 hover:bg-[#F7F7F5] transition-colors'
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to='/login'
+                    className='px-4 py-1.5 rounded-lg text-sm font-semibold bg-[#27C77B] text-[#101010] border border-[#101010] hover:bg-[#22b56f] transition-colors'
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to='/register'
+                    className='px-4 py-1.5 rounded-lg text-sm font-medium bg-[#FFFFFF] text-[#101010] border border-[#101010]/20 hover:bg-[#F7F7F5] transition-colors'
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Mobile Menu Toggle */}
@@ -286,21 +261,6 @@ export default function PublicLayout() {
             id='public-mobile-menu'
             className='md:hidden border-t border-[#101010]/10 bg-[#FFFFFF] px-4 py-4 space-y-3'
           >
-            <form onSubmit={handleSearchSubmit} className='relative'>
-              <Search
-                size={15}
-                className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#101010]/45'
-              />
-              <input
-                type='search'
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder='Search events...'
-                aria-label='Search events'
-                className='w-full rounded-full border border-[#101010]/15 bg-[#F7F7F5] pl-8 pr-3 py-2 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:outline-none focus:border-[#101010]/40 focus:bg-[#FFFFFF]'
-              />
-            </form>
-
             <nav className='flex flex-col gap-1' aria-label='Mobile navigation'>
               <Link
                 to='/'
