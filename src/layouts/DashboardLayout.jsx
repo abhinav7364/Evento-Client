@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, X } from 'lucide-react';
 import { apiRequest, clearAuthSession } from '../services/api';
@@ -34,18 +34,36 @@ function EventoLogoMark({ className = 'w-7 h-7' }) {
 
 export default function DashboardLayout({ title, roleLabel, navItems = [], children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!mobileOpen) return undefined;
+    if (!mobileOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        menuButtonRef.current?.focus();
+      }
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen]);
 
   const handleLogout = async () => {
@@ -82,6 +100,7 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
 
           {onLinkClick && (
             <button
+              ref={closeButtonRef}
               type='button'
               onClick={onLinkClick}
               aria-label='Close navigation menu'
@@ -159,6 +178,7 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
         </div>
 
         <button
+          ref={menuButtonRef}
           type='button'
           onClick={() => setMobileOpen(true)}
           aria-label='Open navigation menu'
@@ -174,6 +194,9 @@ export default function DashboardLayout({ title, roleLabel, navItems = [], child
       {mobileOpen && (
         <div
           id='dashboard-mobile-drawer'
+          role='dialog'
+          aria-modal='true'
+          aria-label='Dashboard navigation'
           className='lg:hidden fixed inset-0 z-50 flex'
         >
           <div
