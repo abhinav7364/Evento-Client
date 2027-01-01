@@ -15,7 +15,7 @@ import {
 import { apiRequest } from '../../services/api';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-border-strong bg-bg/50 pl-10 pr-4 py-3 text-sm text-text placeholder:text-text-subtle focus:bg-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/15 transition-colors';
+  'w-full rounded-xl border border-[#101010]/20 bg-[#F7F7F5]/70 pl-10 pr-4 py-3 text-sm text-[#101010] placeholder:text-[#101010]/45 focus:bg-[#FFFFFF] focus:outline-none focus:border-[#101010] focus:ring-2 focus:ring-[#FFDF38]/60 transition-colors';
 
 export default function RegisterCollege() {
   const [formData, setFormData] = useState({
@@ -58,65 +58,69 @@ export default function RegisterCollege() {
   };
 
   return (
-    <div className='max-w-6xl mx-auto py-2 sm:py-4'>
+    <div className='max-w-6xl mx-auto py-2 sm:py-4 text-[#101010]'>
       <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'>
         {/* Left Info Panel */}
-        <aside className='lg:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-text via-primary-dark to-primary text-white p-6 sm:p-8 shadow-xs space-y-6'>
+        <aside className='lg:col-span-5 relative overflow-hidden rounded-3xl bg-[#101010] text-[#FFFFFF] p-6 sm:p-8 shadow-xs border border-[#101010] space-y-6'>
           <div
             aria-hidden='true'
-            className='pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl'
+            className='pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#27C77B]/20 blur-2xl'
+          />
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-[#FFDF38]/15 blur-2xl'
           />
 
           <div className='relative z-10 space-y-3'>
-            <span className='inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-semibold text-purple-100'>
+            <span className='inline-flex items-center gap-1.5 rounded-full bg-[#FFDF38] px-3 py-1 text-xs font-bold text-[#101010]'>
               <Sparkles size={13} />
               <span>College Onboarding</span>
             </span>
 
-            <h1 className='text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight'>
+            <h1 className='text-2xl sm:text-3xl font-extrabold text-[#FFFFFF] tracking-tight leading-tight'>
               Register Your College on Evento
             </h1>
 
-            <p className='text-sm text-purple-100/90 leading-relaxed'>
+            <p className='text-sm text-[#F7F7F5]/80 leading-relaxed'>
               Colleges can apply to join Evento to publish fests, host events, and manage student
               registrations. Every application requires{' '}
-              <span className='font-semibold text-white'>Platform Admin approval</span> before
+              <span className='font-semibold text-[#FFFFFF]'>Platform Admin approval</span> before
               your institution&apos;s College Admin account is activated.
             </p>
           </div>
 
-          <div className='relative z-10 space-y-3 pt-2 border-t border-white/15'>
+          <div className='relative z-10 space-y-4 pt-4 border-t border-[#FFFFFF]/15'>
             <div className='flex items-start gap-3'>
-              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 shrink-0'>
+              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#27C77B]/20 border border-[#27C77B]/40 text-[#27C77B] shrink-0'>
                 <ClipboardCheck size={16} />
               </span>
               <div>
-                <div className='text-sm font-semibold text-white'>1. Submit Application</div>
-                <p className='text-xs text-purple-100/80'>
+                <div className='text-sm font-bold text-[#FFFFFF]'>1. Submit Application</div>
+                <p className='text-xs text-[#F7F7F5]/75 leading-relaxed'>
                   Provide your college name, official email, campus address, and contact person.
                 </p>
               </div>
             </div>
 
             <div className='flex items-start gap-3'>
-              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 shrink-0'>
+              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#FFDF38]/20 border border-[#FFDF38]/40 text-[#FFDF38] shrink-0'>
                 <ShieldCheck size={16} />
               </span>
               <div>
-                <div className='text-sm font-semibold text-white'>2. Platform Admin Review</div>
-                <p className='text-xs text-purple-100/80'>
+                <div className='text-sm font-bold text-[#FFFFFF]'>2. Platform Admin Review</div>
+                <p className='text-xs text-[#F7F7F5]/75 leading-relaxed'>
                   Our Platform Admin verifies your institution details before approving onboarding.
                 </p>
               </div>
             </div>
 
             <div className='flex items-start gap-3'>
-              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-purple-100 shrink-0'>
+              <span className='inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#27C77B]/20 border border-[#27C77B]/40 text-[#27C77B] shrink-0'>
                 <Mail size={16} />
               </span>
               <div>
-                <div className='text-sm font-semibold text-white'>3. Account Activation</div>
-                <p className='text-xs text-purple-100/80'>
+                <div className='text-sm font-bold text-[#FFFFFF]'>3. Account Activation</div>
+                <p className='text-xs text-[#F7F7F5]/75 leading-relaxed'>
                   Once approved, a secure password setup link is sent to your official email.
                 </p>
               </div>
@@ -125,12 +129,12 @@ export default function RegisterCollege() {
         </aside>
 
         {/* Right Application Form */}
-        <section className='lg:col-span-7 rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-sm'>
+        <section className='lg:col-span-7 rounded-3xl border border-[#101010]/12 bg-[#FFFFFF] p-6 sm:p-8 shadow-xs'>
           <div className='mb-6'>
-            <h2 className='text-xl sm:text-2xl font-bold text-text tracking-tight'>
+            <h2 className='text-xl sm:text-2xl font-extrabold text-[#101010] tracking-tight'>
               College Application Form
             </h2>
-            <p className='text-sm text-text-muted mt-1'>
+            <p className='text-sm text-[#101010]/70 mt-1'>
               Fill in your institution details below to request onboarding.
             </p>
           </div>
@@ -159,14 +163,14 @@ export default function RegisterCollege() {
             <div>
               <label
                 htmlFor='college-name'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-bold text-[#101010] mb-1.5'
               >
                 College Name
               </label>
               <div className='relative'>
                 <Building2
                   size={17}
-                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#101010]/45 pointer-events-none'
                 />
                 <input
                   id='college-name'
@@ -184,14 +188,14 @@ export default function RegisterCollege() {
             <div>
               <label
                 htmlFor='official-email'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-bold text-[#101010] mb-1.5'
               >
                 Official Email
               </label>
               <div className='relative'>
                 <Mail
                   size={17}
-                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#101010]/45 pointer-events-none'
                 />
                 <input
                   id='official-email'
@@ -209,14 +213,14 @@ export default function RegisterCollege() {
             <div>
               <label
                 htmlFor='college-address'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-bold text-[#101010] mb-1.5'
               >
                 Address
               </label>
               <div className='relative'>
                 <MapPin
                   size={17}
-                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#101010]/45 pointer-events-none'
                 />
                 <input
                   id='college-address'
@@ -234,14 +238,14 @@ export default function RegisterCollege() {
             <div>
               <label
                 htmlFor='contact-person'
-                className='block text-sm font-medium text-text mb-1.5'
+                className='block text-sm font-bold text-[#101010] mb-1.5'
               >
                 Contact Person
               </label>
               <div className='relative'>
                 <User
                   size={17}
-                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none'
+                  className='absolute left-3.5 top-1/2 -translate-y-1/2 text-[#101010]/45 pointer-events-none'
                 />
                 <input
                   id='contact-person'
@@ -259,7 +263,7 @@ export default function RegisterCollege() {
             <button
               type='submit'
               disabled={loading}
-              className='w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-5 py-3 text-sm font-semibold text-white hover:from-primary-dark hover:to-primary disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-xs'
+              className='w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#101010] px-5 py-3 text-sm font-bold text-[#FFFFFF] border border-[#101010] shadow-[3px_3px_0px_#27C77B] hover:bg-[#292929] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer'
             >
               {loading ? (
                 <>
